@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Faint 3x3 cell pads within safe 66dp zone (centers 36, 54, 72) -->
+    <path
+        android:fillAlpha="0.55"
+        android:fillColor="#FF141F3D"
+        android:pathData="M32.2,29H39.8A3.2,3.2 0 0 1 43,32.2V39.8A3.2,3.2 0 0 1 39.8,43H32.2A3.2,3.2 0 0 1 29,39.8V32.2A3.2,3.2 0 0 1 32.2,29Z M50.2,29H57.8A3.2,3.2 0 0 1 61,32.2V39.8A3.2,3.2 0 0 1 57.8,43H50.2A3.2,3.2 0 0 1 47,39.8V32.2A3.2,3.2 0 0 1 50.2,29Z M68.2,29H75.8A3.2,3.2 0 0 1 79,32.2V39.8A3.2,3.2 0 0 1 75.8,43H68.2A3.2,3.2 0 0 1 65,39.8V32.2A3.2,3.2 0 0 1 68.2,29Z M32.2,47H39.8A3.2,3.2 0 0 1 43,50.2V57.8A3.2,3.2 0 0 1 39.8,61H32.2A3.2,3.2 0 0 1 29,57.8V50.2A3.2,3.2 0 0 1 32.2,47Z M50.2,47H57.8A3.2,3.2 0 0 1 61,50.2V57.8A3.2,3.2 0 0 1 57.8,61H50.2A3.2,3.2 0 0 1 47,57.8V50.2A3.2,3.2 0 0 1 50.2,47Z M68.2,47H75.8A3.2,3.2 0 0 1 79,50.2V57.8A3.2,3.2 0 0 1 75.8,61H68.2A3.2,3.2 0 0 1 65,57.8V50.2A3.2,3.2 0 0 1 68.2,47Z M32.2,65H39.8A3.2,3.2 0 0 1 43,68.2V75.8A3.2,3.2 0 0 1 39.8,79H32.2A3.2,3.2 0 0 1 29,75.8V68.2A3.2,3.2 0 0 1 32.2,65Z M50.2,65H57.8A3.2,3.2 0 0 1 61,68.2V75.8A3.2,3.2 0 0 1 57.8,79H50.2A3.2,3.2 0 0 1 47,75.8V68.2A3.2,3.2 0 0 1 50.2,65Z M68.2,65H75.8A3.2,3.2 0 0 1 79,68.2V75.8A3.2,3.2 0 0 1 75.8,79H68.2A3.2,3.2 0 0 1 65,75.8V68.2A3.2,3.2 0 0 1 68.2,65Z"
+        android:strokeAlpha="0.45"
+        android:strokeColor="#FF283B6E"
+        android:strokeWidth="0.45" />
+
+    <!-- Outer soft glow halos -->
+    <path
+        android:pathData="M36,36 L36,47 Q36,54 43,54 L54,54"
+        android:strokeAlpha="0.18"
+        android:strokeColor="#FFFF5C77"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="10.4" />
+    <path
+        android:pathData="M54,36 L65,36 Q72,36 72,43 L72,54"
+        android:strokeAlpha="0.18"
+        android:strokeColor="#FF00E5FF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="10.4" />
+    <path
+        android:pathData="M36,72 L72,72"
+        android:strokeAlpha="0.18"
+        android:strokeColor="#FFFFB800"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="10.4" />
+
+    <!-- Mid translucent aura -->
+    <path
+        android:pathData="M36,36 L36,47 Q36,54 43,54 L54,54"
+        android:strokeAlpha="0.34"
+        android:strokeColor="#FFFF5C77"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="7.4" />
+    <path
+        android:pathData="M54,36 L65,36 Q72,36 72,43 L72,54"
+        android:strokeAlpha="0.34"
+        android:strokeColor="#FF00E5FF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="7.4" />
+    <path
+        android:pathData="M36,72 L72,72"
+        android:strokeAlpha="0.34"
+        android:strokeColor="#FFFFB800"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="7.4" />
+
+    <!-- Vibrant core Numberlink pipes -->
+    <path
+        android:pathData="M36,36 L36,47 Q36,54 43,54 L54,54"
+        android:strokeColor="#FFFF5C77"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="4.9" />
+    <path
+        android:pathData="M54,36 L65,36 Q72,36 72,43 L72,54"
+        android:strokeColor="#FF00E5FF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="4.9" />
+    <path
+        android:pathData="M36,72 L72,72"
+        android:strokeColor="#FFFFB800"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="4.9" />
+
+    <!-- Subtle inner specular filament -->
+    <path
+        android:pathData="M36,36 L36,47 Q36,54 43,54 L54,54"
+        android:strokeAlpha="0.50"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.35" />
+    <path
+        android:pathData="M54,36 L65,36 Q72,36 72,43 L72,54"
+        android:strokeAlpha="0.50"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.35" />
+    <path
+        android:pathData="M36,72 L72,72"
+        android:strokeAlpha="0.52"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.35" />
+
+    <!-- Endpoint node glow halos -->
+    <path
+        android:fillAlpha="0.24"
+        android:fillColor="#FFFF5C77"
+        android:pathData="M36,29.6A6.4,6.4 0 1 1 35.99,29.6Z M54,47.6A6.4,6.4 0 1 1 53.99,47.6Z" />
+    <path
+        android:fillAlpha="0.24"
+        android:fillColor="#FF00E5FF"
+        android:pathData="M54,29.6A6.4,6.4 0 1 1 53.99,29.6Z M72,47.6A6.4,6.4 0 1 1 71.99,47.6Z" />
+    <path
+        android:fillAlpha="0.24"
+        android:fillColor="#FFFFB800"
+        android:pathData="M36,65.6A6.4,6.4 0 1 1 35.99,65.6Z M72,65.6A6.4,6.4 0 1 1 71.99,65.6Z" />
+
+    <!-- Crisp endpoint nodes with luminous cores -->
+    <path
+        android:fillColor="#FFFF5C77"
+        android:pathData="M36,31.4A4.6,4.6 0 1 1 35.99,31.4Z M54,49.4A4.6,4.6 0 1 1 53.99,49.4Z" />
+    <path
+        android:fillColor="#FFFFF3F5"
+        android:pathData="M36,33.9A2.1,2.1 0 1 1 35.99,33.9Z M54,51.9A2.1,2.1 0 1 1 53.99,51.9Z" />
+
+    <path
+        android:fillColor="#FF00E5FF"
+        android:pathData="M54,31.4A4.6,4.6 0 1 1 53.99,31.4Z M72,49.4A4.6,4.6 0 1 1 71.99,49.4Z" />
+    <path
+        android:fillColor="#FFF0FDFF"
+        android:pathData="M54,33.9A2.1,2.1 0 1 1 53.99,33.9Z M72,51.9A2.1,2.1 0 1 1 71.99,51.9Z" />
+
+    <path
+        android:fillColor="#FFFFB800"
+        android:pathData="M36,67.4A4.6,4.6 0 1 1 35.99,67.4Z M72,67.4A4.6,4.6 0 1 1 71.99,67.4Z" />
+    <path
+        android:fillColor="#FFFFFBF0"
+        android:pathData="M36,69.9A2.1,2.1 0 1 1 35.99,69.9Z M72,69.9A2.1,2.1 0 1 1 71.99,69.9Z" />
+</vector>

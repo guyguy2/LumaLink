@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App Identity -->
+    <string name="app_name">Luma Link</string>
+    <string name="app_tagline">Calm, glowing dot-connecting puzzles. Completely offline.</string>
+    <string name="about_trust_badge">Offline-first &#183; Zero data collected</string>
+    <string name="publisher_name">HappyPuppyApps</string>
+    <string name="copyright_notice">&#169; 2026 HappyPuppyApps</string>
+    <string name="version_badge_format">Version %1$s</string>
+
+    <!-- Navigation & Common Actions -->
+    <string name="nav_back">Back</string>
+    <string name="action_play">Play</string>
+    <string name="action_continue">Continue</string>
+    <string name="action_resume">Resume</string>
+    <string name="action_restart">Restart</string>
+    <string name="action_replay">Replay</string>
+    <string name="action_next_level">Next Level</string>
+    <string name="action_back_to_packs">Packs</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_reset">Reset</string>
+    <string name="action_ok">OK</string>
+    <string name="action_close">Close</string>
+
+    <!-- Home Screen -->
+    <string name="home_subtitle">Connect every pair and fill the entire board</string>
+    <string name="home_continue_format">Continue &#183; %1$s #%2$d</string>
+    <string name="home_daily_title">Daily Challenge</string>
+    <string name="home_daily_completed_today">Solved today</string>
+    <string name="home_daily_ready">Today&#8217;s puzzle is ready</string>
+    <string name="home_streak_format">%1$d day streak</string>
+    <string name="home_packs_title">Puzzle Packs</string>
+    <string name="home_packs_progress_format">%1$d / %2$d solved</string>
+    <string name="home_stats_title">Statistics</string>
+    <string name="home_stars_format">%1$d stars</string>
+    <string name="cd_open_settings">Settings</string>
+    <string name="cd_open_stats">Statistics</string>
+
+    <!-- Packs & Level Grid -->
+    <string name="packs_title">Puzzle Packs</string>
+    <string name="pack_5x5_name">5&#215;5 Starter</string>
+    <string name="pack_6x6_name">6&#215;6 Classic</string>
+    <string name="pack_7x7_name">7&#215;7 Vivid</string>
+    <string name="pack_8x8_name">8&#215;8 Prism</string>
+    <string name="pack_9x9_name">9&#215;9 Radiant</string>
+    <string name="pack_10x10_name">10&#215;10 Nova</string>
+    <string name="pack_size_format">%1$d&#215;%1$d</string>
+    <string name="pack_progress_format">%1$d / %2$d solved</string>
+    <string name="pack_stars_format">%1$d perfect</string>
+    <string name="level_grid_subtitle_format">%1$d solved &#183; %2$d perfect stars</string>
+    <string name="cd_level_tile_unsolved">Level %1$d, unsolved</string>
+    <string name="cd_level_tile_solved">Level %1$d, solved</string>
+    <string name="cd_level_tile_perfect">Level %1$d, perfect star</string>
+
+    <!-- Game Screen & HUD -->
+    <string name="game_level_title_format">%1$s &#183; #%2$d</string>
+    <string name="game_daily_title_format">Daily &#183; %1$s</string>
+    <string name="hud_flows_label">Flows</string>
+    <string name="hud_moves_label">Moves</string>
+    <string name="hud_fill_label">Fill</string>
+    <string name="hud_best_label">Best</string>
+    <string name="hud_ratio_format">%1$d/%2$d</string>
+    <string name="hud_percent_format">%1$d%%</string>
+    <string name="hud_dash">-</string>
+    <string name="cd_undo">Undo</string>
+    <string name="cd_reset_board">Reset board</string>
+    <string name="cd_hint">Hint</string>
+    <string name="cd_pause">Pause</string>
+    <string name="cd_prev_level">Previous level</string>
+    <string name="cd_next_level">Next level</string>
+    <string name="cd_sound_toggle_mute">Mute sound</string>
+    <string name="cd_sound_toggle_unmute">Unmute sound</string>
+    <string name="cd_board_summary_format">%1$d by %1$d puzzle board, %2$d of %3$d flows connected, %4$d percent filled</string>
+    <string name="game_fill_all_hint">Connect all pairs and cover every square</string>
+
+    <!-- Pause & Completion Modals -->
+    <string name="pause_title">Paused</string>
+    <string name="pause_subtitle">Take a breather anytime. Your board is saved.</string>
+    <string name="complete_title_perfect">Perfect Link!</string>
+    <string name="complete_title_solved">Puzzle Complete!</string>
+    <string name="complete_perfect_badge">Perfect Star &#183; Par %1$d moves</string>
+    <string name="complete_moves_summary_format">Solved in %1$d moves (Par %2$d)</string>
+    <string name="complete_daily_subtitle">Daily Challenge recorded for %1$s</string>
+    <string name="complete_pack_done">Pack Complete!</string>
+
+    <!-- Daily Challenge Screen -->
+    <string name="daily_title">Daily Challenge</string>
+    <string name="daily_current_streak_label">Current Streak</string>
+    <string name="daily_best_streak_label">Best Streak</string>
+    <string name="daily_total_solved_label">Dailies Solved</string>
+    <string name="daily_play_today">Play Today&#8217;s Puzzle</string>
+    <string name="daily_replay_today">Replay Today&#8217;s Puzzle</string>
+    <string name="daily_calendar_heading">History</string>
+    <string name="cd_prev_month">Previous month</string>
+    <string name="cd_next_month">Next month</string>
+    <string name="cd_daily_day_solved">Day %1$d, solved</string>
+    <string name="cd_daily_day_perfect">Day %1$d, perfect star</string>
+    <string name="cd_daily_day_open">Day %1$d, playable</string>
+    <string name="cd_daily_day_future">Day %1$d, upcoming</string>
+    <string name="weekday_sun">S</string>
+    <string name="weekday_mon">M</string>
+    <string name="weekday_tue">T</string>
+    <string name="weekday_wed">W</string>
+    <string name="weekday_thu">T</string>
+    <string name="weekday_fri">F</string>
+    <string name="weekday_sat">S</string>
+
+    <!-- Statistics Screen -->
+    <string name="stats_title">Statistics</string>
+    <string name="stats_overview_heading">Overview</string>
+    <string name="stats_packs_heading">Pack Breakdown</string>
+    <string name="stats_puzzles_solved">Puzzles Solved</string>
+    <string name="stats_perfect_stars">Perfect Stars</string>
+    <string name="stats_daily_streak">Daily Streak</string>
+    <string name="stats_total_moves">Total Moves</string>
+    <string name="stats_empty_title">No puzzles solved yet</string>
+    <string name="stats_empty_subtitle">Complete your first board to start tracking stars, streaks, and pack progress.</string>
+
+    <!-- Settings Screen (Option A) -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_section_appearance">Appearance</string>
+    <string name="settings_theme_title">Theme</string>
+    <string name="settings_theme_system">System</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_theme_amoled">AMOLED</string>
+    <string name="settings_section_accessibility">Gameplay &amp; Accessibility</string>
+    <string name="settings_colorblind_title">Colorblind Symbols</string>
+    <string name="settings_colorblind_subtitle">Show distinct letters and marks on dots and pipes</string>
+    <string name="settings_reduced_motion_title">Reduced Motion</string>
+    <string name="settings_reduced_motion_subtitle">Minimize animations, glows, and completion ripples</string>
+    <string name="settings_section_audio">Audio &amp; Haptics</string>
+    <string name="settings_sound_title">Sound Effects</string>
+    <string name="settings_sound_subtitle">Play gentle audio cues for moves, links, and clears</string>
+    <string name="settings_haptics_title">Haptic Feedback</string>
+    <string name="settings_haptics_subtitle">Subtle vibrations when connecting or cutting flows</string>
+    <string name="settings_section_data">Data</string>
+    <string name="settings_reset_progress_title">Reset Progress</string>
+    <string name="settings_reset_progress_subtitle">Clear solved levels, stars, and daily streak history</string>
+    <string name="settings_reset_dialog_title">Reset all progress?</string>
+    <string name="settings_reset_dialog_message">This will erase all solved levels, perfect stars, and daily challenge streaks on this device. This cannot be undone.</string>
+    <string name="settings_progress_reset_snackbar">Progress cleared</string>
+    <string name="settings_section_support">Support &amp; About</string>
+    <string name="settings_rate_title">Rate Luma Link</string>
+    <string name="settings_about_title">About Luma Link</string>
+
+    <!-- Dedicated About Screen (Option A) -->
+    <string name="about_title">About</string>
+    <string name="about_privacy_policy">Privacy Policy</string>
+    <string name="about_rate_app">Rate Luma Link</string>
+    <string name="about_licenses">Open-Source License (MIT)</string>
+    <string name="about_link_error">No browser or store app available to open this link.</string>
+    <string name="about_license_dialog_title">MIT License</string>
+    <string name="about_license_dialog_body">Luma Link is open-source software licensed under the MIT License (Copyright 2026 guyguy2 / HappyPuppyApps). Fonts: Space Grotesk and Plus Jakarta Sans (SIL Open Font License 1.1). Built with Kotlin Multiplatform, Compose Multiplatform, Material 3, Koin, and AndroidX DataStore.</string>
+
+    <!-- Loading & Error -->
+    <string name="loading_puzzles">Loading puzzles&#8230;</string>
+    <string name="error_loading_puzzles">Could not load puzzle packs.</string>
+</resources>

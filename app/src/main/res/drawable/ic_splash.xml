@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Centered rounded indigo emblem tile inside 66dp splash safe circle -->
+    <path
+        android:fillColor="#FF0E152B"
+        android:pathData="M40,27H68A13,13 0 0 1 81,40V68A13,13 0 0 1 68,81H40A13,13 0 0 1 27,68V40A13,13 0 0 1 40,27Z"
+        android:strokeColor="#FF2B3F75"
+        android:strokeWidth="1.0" />
+
+    <!-- Subtle inner tile highlight -->
+    <path
+        android:fillAlpha="0.35"
+        android:fillColor="#FF1B2B57"
+        android:pathData="M54,31A23,23 0 1 1 53.99,31Z" />
+
+    <!-- Outer glow halos (grid centers 39, 54, 69) -->
+    <path
+        android:pathData="M39,39 L39,48.5 Q39,54 44.5,54 L54,54"
+        android:strokeAlpha="0.24"
+        android:strokeColor="#FFFF5C77"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="8.8" />
+    <path
+        android:pathData="M54,39 L63.5,39 Q69,39 69,44.5 L69,54"
+        android:strokeAlpha="0.24"
+        android:strokeColor="#FF00E5FF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="8.8" />
+    <path
+        android:pathData="M39,69 L69,69"
+        android:strokeAlpha="0.24"
+        android:strokeColor="#FFFFB800"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="8.8" />
+
+    <!-- Core luminous pipes -->
+    <path
+        android:pathData="M39,39 L39,48.5 Q39,54 44.5,54 L54,54"
+        android:strokeColor="#FFFF5C77"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="4.4" />
+    <path
+        android:pathData="M54,39 L63.5,39 Q69,39 69,44.5 L69,54"
+        android:strokeColor="#FF00E5FF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="4.4" />
+    <path
+        android:pathData="M39,69 L69,69"
+        android:strokeColor="#FFFFB800"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="4.4" />
+
+    <!-- Delicate inner specular filament -->
+    <path
+        android:pathData="M39,39 L39,48.5 Q39,54 44.5,54 L54,54"
+        android:strokeAlpha="0.52"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.2" />
+    <path
+        android:pathData="M54,39 L63.5,39 Q69,39 69,44.5 L69,54"
+        android:strokeAlpha="0.52"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.2" />
+    <path
+        android:pathData="M39,69 L69,69"
+        android:strokeAlpha="0.52"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.2" />
+
+    <!-- Crisp endpoint nodes -->
+    <path
+        android:fillColor="#FFFF5C77"
+        android:pathData="M39,34.9A4.1,4.1 0 1 1 38.99,34.9Z M54,49.9A4.1,4.1 0 1 1 53.99,49.9Z" />
+    <path
+        android:fillColor="#FFFFF3F5"
+        android:pathData="M39,37.1A1.9,1.9 0 1 1 38.99,37.1Z M54,52.1A1.9,1.9 0 1 1 53.99,52.1Z" />
+
+    <path
+        android:fillColor="#FF00E5FF"
+        android:pathData="M54,34.9A4.1,4.1 0 1 1 53.99,34.9Z M69,49.9A4.1,4.1 0 1 1 68.99,49.9Z" />
+    <path
+        android:fillColor="#FFF0FDFF"
+        android:pathData="M54,37.1A1.9,1.9 0 1 1 53.99,37.1Z M69,52.1A1.9,1.9 0 1 1 68.99,52.1Z" />
+
+    <path
+        android:fillColor="#FFFFB800"
+        android:pathData="M39,64.9A4.1,4.1 0 1 1 38.99,64.9Z M69,64.9A4.1,4.1 0 1 1 68.99,64.9Z" />
+    <path
+        android:fillColor="#FFFFFBF0"
+        android:pathData="M39,67.1A1.9,1.9 0 1 1 38.99,67.1Z M69,67.1A1.9,1.9 0 1 1 68.99,67.1Z" />
+</vector>

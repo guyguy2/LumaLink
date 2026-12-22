@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="luma_indigo_deep">#FF0B1020</color>
+    <color name="luma_indigo_surface">#FF0E152B</color>
+    <color name="luma_light_surface">#FFF6F8FC</color>
+    <color name="luma_coral">#FFFF5C77</color>
+    <color name="luma_cyan">#FF00E5FF</color>
+    <color name="luma_amber">#FFFFB800</color>
+</resources>

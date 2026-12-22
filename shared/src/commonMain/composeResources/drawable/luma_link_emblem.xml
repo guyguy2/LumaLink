@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="64dp"
+    android:height="64dp"
+    android:viewportWidth="64"
+    android:viewportHeight="64">
+
+    <!-- Full-bleed rounded squircle emblem (no aapt:attr for KMP Compose compatibility) -->
+    <path
+        android:fillColor="#FF0E152B"
+        android:pathData="M16,2H48A14,14 0 0 1 62,16V48A14,14 0 0 1 48,62H16A14,14 0 0 1 2,48V16A14,14 0 0 1 16,2Z"
+        android:strokeColor="#FF2B3F75"
+        android:strokeWidth="1.2" />
+
+    <!-- Subtle ambient radial depth -->
+    <path
+        android:fillAlpha="0.40"
+        android:fillColor="#FF192852"
+        android:pathData="M32,6A26,26 0 1 1 31.99,6Z" />
+
+    <!-- Subtle 3x3 cell pads (centers 18, 32, 46) -->
+    <path
+        android:fillAlpha="0.58"
+        android:fillColor="#FF141F3D"
+        android:pathData="M15,12.5H21A2.5,2.5 0 0 1 23.5,15V21A2.5,2.5 0 0 1 21,23.5H15A2.5,2.5 0 0 1 12.5,21V15A2.5,2.5 0 0 1 15,12.5Z M29,12.5H35A2.5,2.5 0 0 1 37.5,15V21A2.5,2.5 0 0 1 35,23.5H29A2.5,2.5 0 0 1 26.5,21V15A2.5,2.5 0 0 1 29,12.5Z M43,12.5H49A2.5,2.5 0 0 1 51.5,15V21A2.5,2.5 0 0 1 49,23.5H43A2.5,2.5 0 0 1 40.5,21V15A2.5,2.5 0 0 1 43,12.5Z M15,26.5H21A2.5,2.5 0 0 1 23.5,29V35A2.5,2.5 0 0 1 21,37.5H15A2.5,2.5 0 0 1 12.5,35V29A2.5,2.5 0 0 1 15,26.5Z M29,26.5H35A2.5,2.5 0 0 1 37.5,29V35A2.5,2.5 0 0 1 35,37.5H29A2.5,2.5 0 0 1 26.5,35V29A2.5,2.5 0 0 1 29,26.5Z M43,26.5H49A2.5,2.5 0 0 1 51.5,29V35A2.5,2.5 0 0 1 49,37.5H43A2.5,2.5 0 0 1 40.5,35V29A2.5,2.5 0 0 1 43,26.5Z M15,40.5H21A2.5,2.5 0 0 1 23.5,43V49A2.5,2.5 0 0 1 21,51.5H15A2.5,2.5 0 0 1 12.5,49V43A2.5,2.5 0 0 1 15,40.5Z M29,40.5H35A2.5,2.5 0 0 1 37.5,43V49A2.5,2.5 0 0 1 35,51.5H29A2.5,2.5 0 0 1 26.5,49V43A2.5,2.5 0 0 1 29,40.5Z M43,40.5H49A2.5,2.5 0 0 1 51.5,43V49A2.5,2.5 0 0 1 49,51.5H43A2.5,2.5 0 0 1 40.5,49V43A2.5,2.5 0 0 1 43,40.5Z"
+        android:strokeAlpha="0.50"
+        android:strokeColor="#FF283B6E"
+        android:strokeWidth="0.45" />
+
+    <!-- Soft outer glow halos -->
+    <path
+        android:pathData="M18,18 L18,26.5 Q18,32 23.5,32 L32,32"
+        android:strokeAlpha="0.22"
+        android:strokeColor="#FFFF5C77"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="8.6" />
+    <path
+        android:pathData="M32,18 L40.5,18 Q46,18 46,23.5 L46,32"
+        android:strokeAlpha="0.22"
+        android:strokeColor="#FF00E5FF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="8.6" />
+    <path
+        android:pathData="M18,46 L46,46"
+        android:strokeAlpha="0.22"
+        android:strokeColor="#FFFFB800"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="8.6" />
+
+    <!-- Mid glow aura -->
+    <path
+        android:pathData="M18,18 L18,26.5 Q18,32 23.5,32 L32,32"
+        android:strokeAlpha="0.38"
+        android:strokeColor="#FFFF5C77"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="6.0" />
+    <path
+        android:pathData="M32,18 L40.5,18 Q46,18 46,23.5 L46,32"
+        android:strokeAlpha="0.38"
+        android:strokeColor="#FF00E5FF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="6.0" />
+    <path
+        android:pathData="M18,46 L46,46"
+        android:strokeAlpha="0.38"
+        android:strokeColor="#FFFFB800"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="6.0" />
+
+    <!-- Vibrant core pipes -->
+    <path
+        android:pathData="M18,18 L18,26.5 Q18,32 23.5,32 L32,32"
+        android:strokeColor="#FFFF5C77"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="4.0" />
+    <path
+        android:pathData="M32,18 L40.5,18 Q46,18 46,23.5 L46,32"
+        android:strokeColor="#FF00E5FF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="4.0" />
+    <path
+        android:pathData="M18,46 L46,46"
+        android:strokeColor="#FFFFB800"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="4.0" />
+
+    <!-- Inner specular glass filament -->
+    <path
+        android:pathData="M18,18 L18,26.5 Q18,32 23.5,32 L32,32"
+        android:strokeAlpha="0.54"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.1" />
+    <path
+        android:pathData="M32,18 L40.5,18 Q46,18 46,23.5 L46,32"
+        android:strokeAlpha="0.54"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.1" />
+    <path
+        android:pathData="M18,46 L46,46"
+        android:strokeAlpha="0.54"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.1" />
+
+    <!-- Endpoint luminous halos -->
+    <path
+        android:fillAlpha="0.26"
+        android:fillColor="#FFFF5C77"
+        android:pathData="M18,12.7A5.3,5.3 0 1 1 17.99,12.7Z M32,26.7A5.3,5.3 0 1 1 31.99,26.7Z" />
+    <path
+        android:fillAlpha="0.26"
+        android:fillColor="#FF00E5FF"
+        android:pathData="M32,12.7A5.3,5.3 0 1 1 31.99,12.7Z M46,26.7A5.3,5.3 0 1 1 45.99,26.7Z" />
+    <path
+        android:fillAlpha="0.26"
+        android:fillColor="#FFFFB800"
+        android:pathData="M18,40.7A5.3,5.3 0 1 1 17.99,40.7Z M46,40.7A5.3,5.3 0 1 1 45.99,40.7Z" />
+
+    <!-- Crisp endpoint nodes -->
+    <path
+        android:fillColor="#FFFF5C77"
+        android:pathData="M18,14.1A3.9,3.9 0 1 1 17.99,14.1Z M32,28.1A3.9,3.9 0 1 1 31.99,28.1Z" />
+    <path
+        android:fillColor="#FFFFF3F5"
+        android:pathData="M18,16.25A1.75,1.75 0 1 1 17.99,16.25Z M32,30.25A1.75,1.75 0 1 1 31.99,30.25Z" />
+
+    <path
+        android:fillColor="#FF00E5FF"
+        android:pathData="M32,14.1A3.9,3.9 0 1 1 31.99,14.1Z M46,28.1A3.9,3.9 0 1 1 45.99,28.1Z" />
+    <path
+        android:fillColor="#FFF0FDFF"
+        android:pathData="M32,16.25A1.75,1.75 0 1 1 31.99,16.25Z M46,30.25A1.75,1.75 0 1 1 45.99,30.25Z" />
+
+    <path
+        android:fillColor="#FFFFB800"
+        android:pathData="M18,42.1A3.9,3.9 0 1 1 17.99,42.1Z M46,42.1A3.9,3.9 0 1 1 45.99,42.1Z" />
+    <path
+        android:fillColor="#FFFFFBF0"
+        android:pathData="M18,44.25A1.75,1.75 0 1 1 17.99,44.25Z M46,44.25A1.75,1.75 0 1 1 45.99,44.25Z" />
+</vector>

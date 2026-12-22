@@ -1,0 +1,35 @@
+# Gradle / Build
+.gradle/
+build/
+app/build/
+shared/build/
+.kotlin/
+local.properties
+
+# Signing & Secrets (never commit)
+keystore.properties
+*.jks
+*.keystore
+*.p12
+*.pem
+*service-account*.json
+
+# IDE / OS
+.idea/
+*.iml
+.DS_Store
+*.swp
+*.swo
+
+# iOS Xcode artifacts
+iosApp/build/
+iosApp/DerivedData/
+iosApp/*.xcworkspace/xcuserdata/
+iosApp/iosApp.xcodeproj/xcuserdata/
+iosApp/iosApp.xcodeproj/project.xcworkspace/xcuserdata/
+
+# Local Beads / tooling state
+.beads/
+.beads.gate.lock
+.agents/
+.claude/

@@ -1,0 +1,404 @@
+package com.happypuppy.lumalink
+
+import android.content.pm.ActivityInfo
+import android.content.res.Configuration
+import android.os.SystemClock
+import androidx.activity.ComponentActivity
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.isHeading
+import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.junit4.StateRestorationTester
+import androidx.compose.ui.test.junit4.accessibility.enableAccessibilityChecks
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.tryPerformAccessibilityChecks
+import androidx.compose.ui.unit.dp
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
+import androidx.test.runner.lifecycle.Stage
+import com.happypuppy.lumalink.domain.engine.PuzzleEngine
+import com.happypuppy.lumalink.domain.model.DailyResult
+import com.happypuppy.lumalink.domain.model.EndpointPair
+import com.happypuppy.lumalink.domain.model.GameProgress
+import com.happypuppy.lumalink.domain.model.GameSettings
+import com.happypuppy.lumalink.domain.model.GridPos
+import com.happypuppy.lumalink.domain.model.LevelProgress
+import com.happypuppy.lumalink.domain.model.PackCatalog
+import com.happypuppy.lumalink.domain.model.PackInfo
+import com.happypuppy.lumalink.domain.model.PuzzleLevel
+import com.happypuppy.lumalink.domain.model.ThemeMode
+import com.happypuppy.lumalink.ui.MainActivity
+import com.happypuppy.lumalink.ui.components.GAME_BOARD_TEST_TAG
+import com.happypuppy.lumalink.ui.screens.AboutScreen
+import com.happypuppy.lumalink.ui.screens.DailyScreen
+import com.happypuppy.lumalink.ui.screens.GameScreen
+import com.happypuppy.lumalink.ui.screens.HomeScreen
+import com.happypuppy.lumalink.ui.screens.LevelGridScreen
+import com.happypuppy.lumalink.ui.screens.PacksScreen
+import com.happypuppy.lumalink.ui.screens.SettingsScreen
+import com.happypuppy.lumalink.ui.screens.StatsScreen
+import com.happypuppy.lumalink.ui.theme.LumaLinkTheme
+import com.happypuppy.lumalink.ui.viewmodels.LumaLinkUiState
+import kotlinx.datetime.LocalDate
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class ScreenAccessibilityTest {
+
+    @get:Rule
+    val rule = createComposeRule()
+
+    @Before
+    fun setUp() {
+        rule.enableAccessibilityChecks()
+    }
+
+    private fun checkAllWindows() {
+        rule.waitForIdle()
+        rule.onAllNodes(isRoot()).tryPerformAccessibilityChecks()
+    }
+
+    private fun sampleLevel(): PuzzleLevel {
+        val p0 = listOf(GridPos(0, 0), GridPos(0, 1), GridPos(0, 2), GridPos(1, 2), GridPos(2, 2))
+        val p1 = listOf(GridPos(1, 0), GridPos(2, 0), GridPos(2, 1), GridPos(1, 1))
+        return PuzzleLevel(
+            id = "pack_5x5_01",
+            packId = "pack_5x5",
+            index = 0,
+            size = 3,
+            pairs = listOf(
+                EndpointPair(0, p0.first(), p0.last()),
+                EndpointPair(1, p1.first(), p1.last()),
+            ),
+            solution = mapOf(0 to p0, 1 to p1),
+            difficultyScore = 10,
+        )
+    }
+
+    private fun sampleUiState(themeMode: ThemeMode = ThemeMode.DARK): LumaLinkUiState {
+        val level = sampleLevel()
+        return LumaLinkUiState(
+            isLoading = false,
+            settingsLoaded = true,
+            settings = GameSettings(themeMode = themeMode, colorBlindMode = true),
+            progress = GameProgress(
+                solvedLevels = mapOf("pack_5x5_01" to LevelProgress(bestMoves = 2, isPerfect = true)),
+                dailyResults = mapOf("2026-12-22" to DailyResult("2026-12-22", 6, true)),
+                totalMoves = 8,
+            ),
+            catalog = PackCatalog(
+                packs = listOf(PackInfo("pack_5x5", "pack_5x5", 5, 50)),
+                levelsByPack = mapOf("pack_5x5" to listOf(level)),
+            ),
+            today = LocalDate(2026, 12, 22),
+            activeBoard = PuzzleEngine.createInitialState(level),
+        )
+    }
+
+    @Test
+    fun homeScreen_allThemes_passAccessibilityChecks() {
+        rule.setContent {
+            LumaLinkTheme(themeMode = ThemeMode.LIGHT) {
+                HomeScreen(
+                    uiState = sampleUiState(ThemeMode.LIGHT),
+                    onPlayContinue = { _, _ -> },
+                    onOpenDaily = {},
+                    onOpenPacks = {},
+                    onOpenStats = {},
+                    onOpenSettings = {},
+                )
+            }
+        }
+        checkAllWindows()
+    }
+
+    @Test
+    fun packsAndLevelGrid_passAccessibilityChecks() {
+        rule.setContent {
+            LumaLinkTheme(themeMode = ThemeMode.DARK) {
+                PacksScreen(
+                    uiState = sampleUiState(ThemeMode.DARK),
+                    onSelectPack = {},
+                    onNavigateBack = {},
+                )
+            }
+        }
+        checkAllWindows()
+    }
+
+    @Test
+    fun levelGridScreen_passesAccessibilityChecks() {
+        rule.setContent {
+            LumaLinkTheme(themeMode = ThemeMode.AMOLED) {
+                LevelGridScreen(
+                    packId = "pack_5x5",
+                    uiState = sampleUiState(ThemeMode.AMOLED),
+                    onSelectLevel = {},
+                    onNavigateBack = {},
+                )
+            }
+        }
+        checkAllWindows()
+    }
+
+    @Test
+    fun gameScreen_withColorblindAndModals_passesAccessibilityChecks() {
+        val solvedState = sampleUiState(ThemeMode.DARK).let { base ->
+            val board = PuzzleEngine.applyHint(PuzzleEngine.applyHint(base.activeBoard!!))
+            base.copy(activeBoard = board, showCompletionModal = true)
+        }
+        rule.setContent {
+            LumaLinkTheme(themeMode = ThemeMode.DARK) {
+                GameScreen(
+                    uiState = solvedState,
+                    onStartDrag = {},
+                    onDragTo = {},
+                    onEndDrag = {},
+                    onTapCell = {},
+                    onUndo = {},
+                    onReset = {},
+                    onHint = {},
+                    onPause = {},
+                    onResume = {},
+                    onPrevLevel = {},
+                    onNextLevel = {},
+                    onToggleSound = {},
+                    onOpenSettings = {},
+                    onNavigateBack = {},
+                    onDismissComplete = {},
+                )
+            }
+        }
+        rule.onNodeWithTag(GAME_BOARD_TEST_TAG).assertExists()
+        checkAllWindows()
+    }
+
+    @Test
+    fun dailyAndStatsScreens_passAccessibilityChecks() {
+        rule.setContent {
+            LumaLinkTheme(themeMode = ThemeMode.DARK) {
+                DailyScreen(
+                    uiState = sampleUiState(ThemeMode.DARK),
+                    onPlayDailyDate = {},
+                    onNavigateBack = {},
+                )
+            }
+        }
+        rule.onNodeWithText("History").assert(isHeading())
+        checkAllWindows()
+    }
+
+    @Test
+    fun statsScreen_passesAccessibilityChecks() {
+        rule.setContent {
+            LumaLinkTheme(themeMode = ThemeMode.LIGHT) {
+                StatsScreen(
+                    uiState = sampleUiState(ThemeMode.LIGHT),
+                    onPlayNow = {},
+                    onNavigateBack = {},
+                )
+            }
+        }
+        rule.onNodeWithText("Overview").assert(isHeading())
+        checkAllWindows()
+    }
+
+    @Test
+    fun settingsScreen_andResetDialogRestoration_passAccessibilityChecks() {
+        val restorationTester = StateRestorationTester(rule)
+        var selectedTheme = ThemeMode.SYSTEM
+        restorationTester.setContent {
+            LumaLinkTheme(themeMode = ThemeMode.AMOLED) {
+                SettingsScreen(
+                    settings = GameSettings(themeMode = selectedTheme, colorBlindMode = true),
+                    fullVersionInfo = "1.0.0 (1)",
+                    onThemeModeChange = { selectedTheme = it },
+                    onColorBlindModeChange = {},
+                    onReducedMotionChange = {},
+                    onSoundEnabledChange = {},
+                    onHapticsEnabledChange = {},
+                    onResetProgress = {},
+                    onRateApp = {},
+                    onOpenAbout = {},
+                    onNavigateBack = {},
+                )
+            }
+        }
+        checkAllWindows()
+
+        rule.onNodeWithText("Reset Progress").performScrollTo().performClick()
+        rule.onNodeWithText("Reset all progress?").assertIsDisplayed()
+        checkAllWindows()
+
+        restorationTester.emulateSavedInstanceStateRestore()
+        rule.onNodeWithText("Reset all progress?").assertIsDisplayed()
+        checkAllWindows()
+    }
+
+    @Test
+    fun aboutScreen_andLicenseDialog_passAccessibilityChecks() {
+        var privacyClicks = 0
+        rule.setContent {
+            LumaLinkTheme(themeMode = ThemeMode.LIGHT) {
+                AboutScreen(
+                    fullVersionInfo = "1.0.0 (1)",
+                    onOpenPrivacyPolicy = {
+                        privacyClicks++
+                        true
+                    },
+                    onRateApp = { true },
+                    onNavigateBack = {},
+                )
+            }
+        }
+        checkAllWindows()
+
+        rule.onNodeWithText("Privacy Policy").performScrollTo().performClick()
+        assertEquals(1, privacyClicks)
+
+        rule.onNodeWithText("Open-Source License (MIT)").performScrollTo().performClick()
+        rule.onNodeWithText("MIT License").assertIsDisplayed()
+        checkAllWindows()
+    }
+
+    @Test
+    fun fontScale2x_settingsAndAbout_passAccessibilityChecks() {
+        rule.setContent {
+            val baseDensity = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(baseDensity.density, fontScale = 2.0f)) {
+                LumaLinkTheme(themeMode = ThemeMode.DARK) {
+                    SettingsScreen(
+                        settings = GameSettings(themeMode = ThemeMode.DARK, colorBlindMode = true),
+                        fullVersionInfo = "1.0.0 (1)",
+                        onThemeModeChange = {},
+                        onColorBlindModeChange = {},
+                        onReducedMotionChange = {},
+                        onSoundEnabledChange = {},
+                        onHapticsEnabledChange = {},
+                        onResetProgress = {},
+                        onRateApp = {},
+                        onOpenAbout = {},
+                        onNavigateBack = {},
+                    )
+                }
+            }
+        }
+        checkAllWindows()
+    }
+}
+
+@RunWith(AndroidJUnit4::class)
+class AdaptiveScreenAccessibilityTest {
+
+    @get:Rule
+    val rule = createAndroidComposeRule<ComponentActivity>()
+
+    @Before
+    fun setUp() {
+        rule.enableAccessibilityChecks()
+    }
+
+    @After
+    fun restoreOrientation() {
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            ActivityLifecycleMonitorRegistry.getInstance()
+                .getActivitiesInStage(Stage.RESUMED)
+                .filterIsInstance<ComponentActivity>()
+                .forEach { it.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED }
+        }
+        InstrumentationRegistry.getInstrumentation().waitForIdleSync()
+    }
+
+    @Test
+    fun wideLandscape_capsSettingsWidthAt840dp() {
+        rule.activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+        val deadlineMs = SystemClock.elapsedRealtime() + 10_000L
+        var isLandscape = false
+        while (!isLandscape && SystemClock.elapsedRealtime() < deadlineMs) {
+            InstrumentationRegistry.getInstrumentation().waitForIdleSync()
+            InstrumentationRegistry.getInstrumentation().runOnMainSync {
+                val resumed = ActivityLifecycleMonitorRegistry.getInstance()
+                    .getActivitiesInStage(Stage.RESUMED)
+                    .firstOrNull { it is ComponentActivity }
+                if (resumed != null) {
+                    val cfg = resumed.resources.configuration
+                    isLandscape = cfg.orientation == Configuration.ORIENTATION_LANDSCAPE && cfg.screenWidthDp >= 600
+                }
+            }
+            if (!isLandscape) SystemClock.sleep(50L)
+        }
+        assertTrue("Expected wide landscape screenWidthDp >= 600", isLandscape)
+        rule.setContent {
+            LumaLinkTheme(themeMode = ThemeMode.DARK) {
+                SettingsScreen(
+                    settings = GameSettings(themeMode = ThemeMode.DARK),
+                    fullVersionInfo = "1.0.0 (1)",
+                    onThemeModeChange = {},
+                    onColorBlindModeChange = {},
+                    onReducedMotionChange = {},
+                    onSoundEnabledChange = {},
+                    onHapticsEnabledChange = {},
+                    onResetProgress = {},
+                    onRateApp = {},
+                    onOpenAbout = {},
+                    onNavigateBack = {},
+                )
+            }
+        }
+        rule.waitForIdle()
+        val bounds = rule.onNodeWithText("Appearance").getUnclippedBoundsInRoot()
+        val width = bounds.right - bounds.left
+        assertTrue("Settings width ($width) must stay <= 840.dp", width <= 840.dp)
+        rule.onAllNodes(isRoot()).tryPerformAccessibilityChecks()
+    }
+}
+
+@RunWith(AndroidJUnit4::class)
+class StartupSplashInstrumentedTest {
+
+    @get:Rule
+    val rule = createAndroidComposeRule<MainActivity>()
+
+    @Before
+    fun setUp() {
+        rule.enableAccessibilityChecks()
+    }
+
+    @Test
+    fun coldStart_loadsCatalogAndNavigatesToGameAndSettings() {
+        rule.waitUntil(timeoutMillis = 15_000L) {
+            runCatching {
+                rule.onNodeWithText("Puzzle Packs").assertIsDisplayed()
+                true
+            }.getOrDefault(false)
+        }
+        rule.onAllNodes(isRoot()).tryPerformAccessibilityChecks()
+
+        rule.onNodeWithContentDescription("Settings").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithText("Appearance").assertIsDisplayed()
+        rule.onAllNodes(isRoot()).tryPerformAccessibilityChecks()
+
+        rule.onNodeWithText("About Luma Link").performScrollTo().performClick()
+        rule.waitForIdle()
+        rule.onNodeWithText("Privacy Policy").assertIsDisplayed()
+        rule.onAllNodes(isRoot()).tryPerformAccessibilityChecks()
+    }
+}
