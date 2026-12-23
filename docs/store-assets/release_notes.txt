@@ -1,0 +1,6 @@
+Initial release of Luma Link:
+- 300 uniqueness-verified puzzles across 6 grid sizes (5x5 to 10x10)
+- 365 offline daily challenges with calendar history and streak tracking
+- Adaptive Light, Dark, and AMOLED themes with Colorblind Symbols and Reduced Motion
+- Synthesized sound effects, optional haptics, unlimited undo, and smart hints
+- 100% offline, zero ads, and zero internet permission required
