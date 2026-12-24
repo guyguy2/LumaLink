@@ -92,6 +92,42 @@ data class LumaLinkUiState(
         }
         return (catalog.packs.firstOrNull()?.id ?: "pack_5x5") to 0
     }
+
+    fun previousPackTarget(): Pair<String, Int>? {
+        val board = activeBoard ?: return null
+        if (isDailyActive) return null
+        val prevIdx = board.level.index - 1
+        if (prevIdx >= 0) {
+            val levels = catalog.levelsByPack[board.level.packId].orEmpty()
+            if (prevIdx in levels.indices) return board.level.packId to prevIdx
+        }
+        val packIdx = catalog.packs.indexOfFirst { it.id == board.level.packId }
+        if (packIdx > 0) {
+            for (i in (packIdx - 1) downTo 0) {
+                val prevPackId = catalog.packs[i].id
+                val prevLevels = catalog.levelsByPack[prevPackId].orEmpty()
+                if (prevLevels.isNotEmpty()) return prevPackId to prevLevels.lastIndex
+            }
+        }
+        return null
+    }
+
+    fun nextPackTarget(): Pair<String, Int>? {
+        val board = activeBoard ?: return null
+        if (isDailyActive) return null
+        val levels = catalog.levelsByPack[board.level.packId].orEmpty()
+        val nextIdx = board.level.index + 1
+        if (nextIdx in levels.indices) return board.level.packId to nextIdx
+        val packIdx = catalog.packs.indexOfFirst { it.id == board.level.packId }
+        if (packIdx >= 0) {
+            for (i in (packIdx + 1) until catalog.packs.size) {
+                val nextPackId = catalog.packs[i].id
+                val nextLevels = catalog.levelsByPack[nextPackId].orEmpty()
+                if (nextLevels.isNotEmpty()) return nextPackId to 0
+            }
+        }
+        return null
+    }
 }
 
 class LumaLinkViewModel(
@@ -269,33 +305,15 @@ class LumaLinkViewModel(
     }
 
     fun onNextPackLevel(): Boolean {
-        val state = _uiState.value
-        val board = state.activeBoard ?: return false
-        if (state.isDailyActive) return false
-        val levels = state.catalog.levelsByPack[board.level.packId].orEmpty()
-        val nextIdx = board.level.index + 1
-        if (nextIdx in levels.indices) {
-            openPackLevel(board.level.packId, nextIdx)
-            return true
-        }
-        val packIdx = state.catalog.packs.indexOfFirst { it.id == board.level.packId }
-        if (packIdx >= 0 && packIdx + 1 < state.catalog.packs.size) {
-            openPackLevel(state.catalog.packs[packIdx + 1].id, 0)
-            return true
-        }
-        return false
+        val (packId, levelIndex) = _uiState.value.nextPackTarget() ?: return false
+        openPackLevel(packId, levelIndex)
+        return true
     }
 
     fun onPreviousPackLevel(): Boolean {
-        val state = _uiState.value
-        val board = state.activeBoard ?: return false
-        if (state.isDailyActive) return false
-        val prevIdx = board.level.index - 1
-        if (prevIdx >= 0) {
-            openPackLevel(board.level.packId, prevIdx)
-            return true
-        }
-        return false
+        val (packId, levelIndex) = _uiState.value.previousPackTarget() ?: return false
+        openPackLevel(packId, levelIndex)
+        return true
     }
 
     fun setThemeMode(mode: ThemeMode) {
@@ -319,7 +337,36 @@ class LumaLinkViewModel(
     }
 
     fun resetAllProgress() {
-        viewModelScope.launch { progressRepository.resetAllProgress() }
+        val state = _uiState.value
+        val firstPack = state.catalog.packs.firstOrNull {
+            state.catalog.levelsByPack[it.id].orEmpty().isNotEmpty()
+        }
+        val firstPackId = firstPack?.id ?: state.catalog.packs.firstOrNull()?.id ?: "pack_5x5"
+        val firstLevel = state.catalog.levelsByPack[firstPackId]?.firstOrNull()
+        recordedCompletionForCurrentBoard = false
+        _uiState.update { current ->
+            val updatedBoard = when {
+                current.activeBoard == null -> null
+                firstLevel != null -> PuzzleEngine.createInitialState(firstLevel)
+                else -> PuzzleEngine.reset(current.activeBoard)
+            }
+            current.copy(
+                progress = GameProgress(),
+                settings = current.settings.copy(
+                    lastPackId = firstPackId,
+                    lastLevelIndex = 0,
+                ),
+                activeBoard = updatedBoard,
+                isDailyActive = if (firstLevel != null) false else current.isDailyActive,
+                activeDailyDateIso = if (firstLevel != null) "" else current.activeDailyDateIso,
+                isPaused = false,
+                showCompletionModal = false,
+            )
+        }
+        viewModelScope.launch {
+            progressRepository.resetAllProgress()
+            settingsRepository.setLastPlayed(firstPackId, 0)
+        }
     }
 
     fun onAppBackground() {

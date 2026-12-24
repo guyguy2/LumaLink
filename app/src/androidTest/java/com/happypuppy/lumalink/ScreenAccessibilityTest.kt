@@ -8,6 +8,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.isHeading
@@ -191,6 +192,58 @@ class ScreenAccessibilityTest {
     }
 
     @Test
+    fun gameScreen_firstLevelOfLaterPack_enablesPreviousLevelButton() {
+        val level5 = sampleLevel()
+        val level7 = level5.copy(id = "pack_7x7_01", packId = "pack_7x7", index = 0)
+        val state = LumaLinkUiState(
+            isLoading = false,
+            settingsLoaded = true,
+            settings = GameSettings(themeMode = ThemeMode.DARK),
+            catalog = PackCatalog(
+                packs = listOf(
+                    PackInfo("pack_5x5", "pack_5x5", 5, 1),
+                    PackInfo("pack_7x7", "pack_7x7", 7, 1),
+                ),
+                levelsByPack = mapOf(
+                    "pack_5x5" to listOf(level5),
+                    "pack_7x7" to listOf(level7),
+                ),
+            ),
+            today = LocalDate(2026, 12, 24),
+            activeBoard = PuzzleEngine.createInitialState(level7),
+        )
+        var prevClicks = 0
+        rule.setContent {
+            LumaLinkTheme(themeMode = ThemeMode.DARK) {
+                GameScreen(
+                    uiState = state,
+                    onStartDrag = {},
+                    onDragTo = {},
+                    onEndDrag = {},
+                    onTapCell = {},
+                    onUndo = {},
+                    onReset = {},
+                    onHint = {},
+                    onPause = {},
+                    onResume = {},
+                    onPrevLevel = { prevClicks++ },
+                    onNextLevel = {},
+                    onToggleSound = {},
+                    onOpenSettings = {},
+                    onNavigateBack = {},
+                    onDismissComplete = {},
+                )
+            }
+        }
+        rule.onNodeWithContentDescription("Previous level")
+            .assertIsDisplayed()
+            .assertIsEnabled()
+            .performClick()
+        assertEquals(1, prevClicks)
+        checkAllWindows()
+    }
+
+    @Test
     fun dailyAndStatsScreens_passAccessibilityChecks() {
         rule.setContent {
             LumaLinkTheme(themeMode = ThemeMode.DARK) {
@@ -224,12 +277,14 @@ class ScreenAccessibilityTest {
     fun settingsScreen_andResetDialogRestoration_passAccessibilityChecks() {
         val restorationTester = StateRestorationTester(rule)
         var selectedTheme = ThemeMode.SYSTEM
+        var openPacksClicks = 0
         restorationTester.setContent {
             LumaLinkTheme(themeMode = ThemeMode.AMOLED) {
                 SettingsScreen(
                     settings = GameSettings(themeMode = selectedTheme, colorBlindMode = true),
                     fullVersionInfo = "1.0.0 (1)",
                     onThemeModeChange = { selectedTheme = it },
+                    onOpenPacks = { openPacksClicks++ },
                     onColorBlindModeChange = {},
                     onReducedMotionChange = {},
                     onSoundEnabledChange = {},
@@ -242,6 +297,9 @@ class ScreenAccessibilityTest {
             }
         }
         checkAllWindows()
+
+        rule.onNodeWithText("Choose Puzzle Pack").performScrollTo().performClick()
+        assertEquals(1, openPacksClicks)
 
         rule.onNodeWithText("Reset Progress").performScrollTo().performClick()
         rule.onNodeWithText("Reset all progress?").assertIsDisplayed()
@@ -288,6 +346,7 @@ class ScreenAccessibilityTest {
                         settings = GameSettings(themeMode = ThemeMode.DARK, colorBlindMode = true),
                         fullVersionInfo = "1.0.0 (1)",
                         onThemeModeChange = {},
+                        onOpenPacks = {},
                         onColorBlindModeChange = {},
                         onReducedMotionChange = {},
                         onSoundEnabledChange = {},
@@ -351,6 +410,7 @@ class AdaptiveScreenAccessibilityTest {
                     settings = GameSettings(themeMode = ThemeMode.DARK),
                     fullVersionInfo = "1.0.0 (1)",
                     onThemeModeChange = {},
+                    onOpenPacks = {},
                     onColorBlindModeChange = {},
                     onReducedMotionChange = {},
                     onSoundEnabledChange = {},
@@ -399,6 +459,52 @@ class StartupSplashInstrumentedTest {
         rule.onNodeWithText("About Luma Link").performScrollTo().performClick()
         rule.waitForIdle()
         rule.onNodeWithText("Privacy Policy").assertIsDisplayed()
+        rule.onAllNodes(isRoot()).tryPerformAccessibilityChecks()
+    }
+
+    @Test
+    fun settingsChoosePack_previousAcrossPacks_andResetProgressReturnsTo5x5() {
+        rule.waitUntil(timeoutMillis = 15_000L) {
+            runCatching {
+                rule.onNodeWithText("Puzzle Packs").assertIsDisplayed()
+                true
+            }.getOrDefault(false)
+        }
+
+        // Open Settings -> Choose Puzzle Pack -> 7x7 Vivid -> Level 1
+        rule.onNodeWithContentDescription("Settings").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithText("Choose Puzzle Pack").performScrollTo().performClick()
+        rule.waitForIdle()
+        rule.onNodeWithText("7\u00d77 Vivid").assertIsDisplayed().performClick()
+        rule.waitForIdle()
+        rule.onNodeWithContentDescription("Level 1, ", substring = true).performClick()
+        rule.waitForIdle()
+        rule.onNodeWithText("7\u00d77 Vivid \u00b7 #1").assertIsDisplayed()
+
+        // Left arrow crosses back into 6x6 Classic #50
+        rule.onNodeWithContentDescription("Previous level")
+            .assertIsEnabled()
+            .performClick()
+        rule.waitForIdle()
+        rule.onNodeWithText("6\u00d76 Classic \u00b7 #50").assertIsDisplayed()
+
+        // Go forward back to 7x7 #1, then open Settings and Reset Progress
+        rule.onNodeWithContentDescription("Next level").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithText("7\u00d77 Vivid \u00b7 #1").assertIsDisplayed()
+
+        rule.onNodeWithContentDescription("Settings").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithText("Reset Progress").performScrollTo().performClick()
+        rule.waitForIdle()
+        rule.onNodeWithText("Reset").performClick()
+        rule.waitForIdle()
+
+        // Returning to GameScreen immediately shows 5x5 Starter #1
+        rule.onNodeWithContentDescription("Back").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithText("5\u00d75 Starter \u00b7 #1").assertIsDisplayed()
         rule.onAllNodes(isRoot()).tryPerformAccessibilityChecks()
     }
 }

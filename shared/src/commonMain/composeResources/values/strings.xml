@@ -125,6 +125,8 @@
     <string name="settings_theme_dark">Dark</string>
     <string name="settings_theme_amoled">AMOLED</string>
     <string name="settings_section_accessibility">Gameplay &amp; Accessibility</string>
+    <string name="settings_choose_pack_title">Choose Puzzle Pack</string>
+    <string name="settings_choose_pack_subtitle">Pick any grid size (5&#215;5 to 10&#215;10) or level</string>
     <string name="settings_colorblind_title">Colorblind Symbols</string>
     <string name="settings_colorblind_subtitle">Show distinct letters and marks on dots and pipes</string>
     <string name="settings_reduced_motion_title">Reduced Motion</string>

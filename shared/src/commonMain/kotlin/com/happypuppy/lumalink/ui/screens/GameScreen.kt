@@ -129,13 +129,8 @@ fun GameScreen(
         uiState.progress.solvedLevels[board.level.id]?.bestMoves
     }
 
-    val packLevels = uiState.catalog.levelsByPack[board.level.packId].orEmpty()
-    val hasPrev = !uiState.isDailyActive && board.level.index > 0
-    val hasNext = !uiState.isDailyActive && (
-        board.level.index + 1 < packLevels.size ||
-            uiState.catalog.packs.indexOfFirst { it.id == board.level.packId }
-                .let { it >= 0 && it + 1 < uiState.catalog.packs.size }
-        )
+    val hasPrev = uiState.previousPackTarget() != null
+    val hasNext = uiState.nextPackTarget() != null
 
     Scaffold(
         modifier = modifier,

@@ -119,6 +119,12 @@ fun LumaLinkAppRoot(
                 settings = uiState.settings,
                 fullVersionInfo = appInfo.fullVersionInfo,
                 onThemeModeChange = viewModel::setThemeMode,
+                onOpenPacks = {
+                    navController.navigate(PacksRoute) {
+                        popUpTo(HomeRoute) { inclusive = false }
+                        launchSingleTop = true
+                    }
+                },
                 onColorBlindModeChange = viewModel::setColorBlindMode,
                 onReducedMotionChange = viewModel::setReducedMotionEnabled,
                 onSoundEnabledChange = viewModel::setSoundEnabled,

@@ -29,6 +29,7 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -226,5 +227,183 @@ class LumaLinkViewModelTest {
         vm.setColorBlindMode(true)
         assertEquals(ThemeMode.AMOLED, vm.uiState.value.settings.themeMode)
         assertTrue(vm.uiState.value.settings.colorBlindMode)
+    }
+
+    private fun multiPackCatalogRepo(): PuzzleCatalogRepository {
+        val p5 = listOf(
+            sample3x3Level("pack_5x5_01", "pack_5x5", 0),
+            sample3x3Level("pack_5x5_02", "pack_5x5", 1),
+        )
+        val p6 = listOf(
+            sample3x3Level("pack_6x6_01", "pack_6x6", 0),
+            sample3x3Level("pack_6x6_02", "pack_6x6", 1),
+        )
+        val p7 = listOf(
+            sample3x3Level("pack_7x7_01", "pack_7x7", 0),
+            sample3x3Level("pack_7x7_02", "pack_7x7", 1),
+        )
+        return object : PuzzleCatalogRepository {
+            override suspend fun getPackCatalog() = PackCatalog(
+                packs = listOf(
+                    PackInfo("pack_5x5", "pack_5x5", 5, 2),
+                    PackInfo("pack_6x6", "pack_6x6", 6, 2),
+                    PackInfo("pack_7x7", "pack_7x7", 7, 2),
+                ),
+                levelsByPack = mapOf(
+                    "pack_5x5" to p5,
+                    "pack_6x6" to p6,
+                    "pack_7x7" to p7,
+                ),
+            )
+            override suspend fun getDailyPool() = listOf(sample3x3Level("daily_001", "daily", 0))
+        }
+    }
+
+    @Test
+    fun resetAllProgress_resetsLastPlayedAndActiveBoardToFirst5x5Level() = runTest {
+        val settingsRepo = FakeSettingsRepo()
+        val progressRepo = FakeProgressRepo()
+        val vm = LumaLinkViewModel(
+            catalogRepository = multiPackCatalogRepo(),
+            settingsRepository = settingsRepo,
+            progressRepository = progressRepo,
+            soundEngine = FakeSoundEngine(),
+            ioDispatcher = testDispatcher,
+            dateProvider = { LocalDate(2026, 12, 24) },
+        )
+
+        vm.openPackLevel("pack_7x7", 1)
+        vm.onHint()
+        vm.onHint()
+        assertEquals("pack_7x7", vm.uiState.value.settings.lastPackId)
+        assertEquals(1, vm.uiState.value.settings.lastLevelIndex)
+        assertEquals(1, vm.uiState.value.totalSolvedPackLevels)
+
+        vm.resetAllProgress()
+
+        val state = vm.uiState.value
+        assertEquals(0, state.totalSolvedPackLevels)
+        assertEquals(0, state.totalPerfectStars)
+        assertEquals("pack_5x5", state.settings.lastPackId)
+        assertEquals(0, state.settings.lastLevelIndex)
+        assertEquals("pack_5x5" to 0, state.nextUnsolvedTarget())
+        assertEquals("pack_5x5_01", state.activeBoard?.level?.id)
+        assertEquals("pack_5x5", state.activeBoard?.level?.packId)
+        assertEquals(0, state.activeBoard?.level?.index)
+        assertFalse(state.isDailyActive)
+        assertFalse(state.showCompletionModal)
+    }
+
+    @Test
+    fun resetAllProgress_withoutActiveBoard_resetsNextUnsolvedTargetTo5x5() = runTest {
+        val settingsRepo = FakeSettingsRepo().apply {
+            flow.value = GameSettings(lastPackId = "pack_7x7", lastLevelIndex = 1)
+        }
+        val progressRepo = FakeProgressRepo().apply {
+            flow.value = GameProgress(
+                solvedLevels = mapOf("pack_7x7_01" to LevelProgress(bestMoves = 2, isPerfect = true)),
+                totalMoves = 2,
+            )
+        }
+        val vm = LumaLinkViewModel(
+            catalogRepository = multiPackCatalogRepo(),
+            settingsRepository = settingsRepo,
+            progressRepository = progressRepo,
+            soundEngine = FakeSoundEngine(),
+            ioDispatcher = testDispatcher,
+            dateProvider = { LocalDate(2026, 12, 24) },
+        )
+
+        assertEquals("pack_7x7" to 1, vm.uiState.value.nextUnsolvedTarget())
+        assertNull(vm.uiState.value.activeBoard)
+
+        vm.resetAllProgress()
+
+        val state = vm.uiState.value
+        assertEquals("pack_5x5", state.settings.lastPackId)
+        assertEquals(0, state.settings.lastLevelIndex)
+        assertEquals("pack_5x5" to 0, state.nextUnsolvedTarget())
+        assertNull(state.activeBoard)
+    }
+
+    @Test
+    fun resetAllProgress_fromActiveDaily_switchesActiveBoardToFirst5x5Level() = runTest {
+        val vm = LumaLinkViewModel(
+            catalogRepository = multiPackCatalogRepo(),
+            settingsRepository = FakeSettingsRepo().apply {
+                flow.value = GameSettings(lastPackId = "pack_7x7", lastLevelIndex = 1)
+            },
+            progressRepository = FakeProgressRepo(),
+            soundEngine = FakeSoundEngine(),
+            ioDispatcher = testDispatcher,
+            dateProvider = { LocalDate(2026, 12, 24) },
+        )
+
+        vm.openDailyLevel(LocalDate(2026, 12, 24))
+        vm.onHint()
+        assertTrue(vm.uiState.value.isDailyActive)
+
+        vm.resetAllProgress()
+
+        val state = vm.uiState.value
+        assertFalse(state.isDailyActive)
+        assertEquals("", state.activeDailyDateIso)
+        assertEquals("pack_5x5_01", state.activeBoard?.level?.id)
+        assertEquals("pack_5x5", state.settings.lastPackId)
+        assertEquals(0, state.settings.lastLevelIndex)
+    }
+
+    @Test
+    fun previousAndNextPackLevel_crossPackBoundariesSymmetrically() = runTest {
+        val settingsRepo = FakeSettingsRepo()
+        val progressRepo = FakeProgressRepo()
+        val vm = LumaLinkViewModel(
+            catalogRepository = multiPackCatalogRepo(),
+            settingsRepository = settingsRepo,
+            progressRepository = progressRepo,
+            soundEngine = FakeSoundEngine(),
+            ioDispatcher = testDispatcher,
+            dateProvider = { LocalDate(2026, 12, 24) },
+        )
+
+        vm.openPackLevel("pack_7x7", 0)
+        assertEquals("pack_7x7_01", vm.uiState.value.activeBoard?.level?.id)
+
+        // Left arrow from 7x7 #1 crosses back into 6x6 #2, then 6x6 #1, then 5x5 #2, then 5x5 #1
+        assertTrue(vm.onPreviousPackLevel())
+        assertEquals("pack_6x6_02", vm.uiState.value.activeBoard?.level?.id)
+        assertEquals("pack_6x6", vm.uiState.value.settings.lastPackId)
+        assertEquals(1, vm.uiState.value.settings.lastLevelIndex)
+
+        assertTrue(vm.onPreviousPackLevel())
+        assertEquals("pack_6x6_01", vm.uiState.value.activeBoard?.level?.id)
+
+        assertTrue(vm.onPreviousPackLevel())
+        assertEquals("pack_5x5_02", vm.uiState.value.activeBoard?.level?.id)
+
+        assertTrue(vm.onPreviousPackLevel())
+        assertEquals("pack_5x5_01", vm.uiState.value.activeBoard?.level?.id)
+
+        // Cannot go earlier than the first level of the first pack
+        assertFalse(vm.onPreviousPackLevel())
+        assertEquals("pack_5x5_01", vm.uiState.value.activeBoard?.level?.id)
+
+        // Right arrow crosses forward symmetrically through all packs
+        assertTrue(vm.onNextPackLevel())
+        assertEquals("pack_5x5_02", vm.uiState.value.activeBoard?.level?.id)
+        assertTrue(vm.onNextPackLevel())
+        assertEquals("pack_6x6_01", vm.uiState.value.activeBoard?.level?.id)
+        assertTrue(vm.onNextPackLevel())
+        assertEquals("pack_6x6_02", vm.uiState.value.activeBoard?.level?.id)
+        assertTrue(vm.onNextPackLevel())
+        assertEquals("pack_7x7_01", vm.uiState.value.activeBoard?.level?.id)
+        assertTrue(vm.onNextPackLevel())
+        assertEquals("pack_7x7_02", vm.uiState.value.activeBoard?.level?.id)
+        assertFalse(vm.onNextPackLevel())
+
+        // Daily mode disables pack prev/next navigation
+        vm.openDailyLevel(LocalDate(2026, 12, 24))
+        assertFalse(vm.onPreviousPackLevel())
+        assertFalse(vm.onNextPackLevel())
     }
 }

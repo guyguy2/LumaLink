@@ -4,6 +4,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.VolumeUp
 import androidx.compose.material.icons.outlined.Animation
 import androidx.compose.material.icons.outlined.DeleteOutline
+import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.material.icons.outlined.Vibration
@@ -24,6 +25,8 @@ import com.happypuppy.lumalink.resources.action_cancel
 import com.happypuppy.lumalink.resources.action_reset
 import com.happypuppy.lumalink.resources.nav_back
 import com.happypuppy.lumalink.resources.settings_about_title
+import com.happypuppy.lumalink.resources.settings_choose_pack_subtitle
+import com.happypuppy.lumalink.resources.settings_choose_pack_title
 import com.happypuppy.lumalink.resources.settings_colorblind_subtitle
 import com.happypuppy.lumalink.resources.settings_colorblind_title
 import com.happypuppy.lumalink.resources.settings_haptics_subtitle
@@ -66,6 +69,7 @@ fun SettingsScreen(
     settings: GameSettings,
     fullVersionInfo: String,
     onThemeModeChange: (ThemeMode) -> Unit,
+    onOpenPacks: () -> Unit,
     onColorBlindModeChange: (Boolean) -> Unit,
     onReducedMotionChange: (Boolean) -> Unit,
     onSoundEnabledChange: (Boolean) -> Unit,
@@ -107,6 +111,13 @@ fun SettingsScreen(
 
         // 2. Gameplay & Accessibility
         SettingsSection(title = stringResource(Res.string.settings_section_accessibility)) {
+            SettingsActionRow(
+                title = stringResource(Res.string.settings_choose_pack_title),
+                subtitle = stringResource(Res.string.settings_choose_pack_subtitle),
+                icon = Icons.Outlined.GridView,
+                onClick = onOpenPacks,
+            )
+            SettingsDivider()
             SettingsSwitchRow(
                 title = stringResource(Res.string.settings_colorblind_title),
                 subtitle = stringResource(Res.string.settings_colorblind_subtitle),
