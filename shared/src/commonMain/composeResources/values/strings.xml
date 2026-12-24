@@ -3,9 +3,9 @@
     <!-- App Identity -->
     <string name="app_name">Luma Link</string>
     <string name="app_tagline">Calm, glowing dot-connecting puzzles. Completely offline.</string>
-    <string name="about_trust_badge">Offline-first &#183; Zero data collected</string>
-    <string name="publisher_name">HappyPuppyApps</string>
-    <string name="copyright_notice">&#169; 2026 HappyPuppyApps</string>
+    <string name="about_trust_badge">Offline &#183; Ad-free &#183; No data collected</string>
+    <string name="publisher_name">Happy Puppy Apps</string>
+    <string name="copyright_notice">&#169; 2026 Happy Puppy Apps</string>
     <string name="version_badge_format">Version %1$s</string>
 
     <!-- Navigation & Common Actions -->
@@ -151,7 +151,7 @@
     <string name="about_licenses">Open-Source License (MIT)</string>
     <string name="about_link_error">No browser or store app available to open this link.</string>
     <string name="about_license_dialog_title">MIT License</string>
-    <string name="about_license_dialog_body">Luma Link is open-source software licensed under the MIT License (Copyright 2026 guyguy2 / HappyPuppyApps). Fonts: Space Grotesk and Plus Jakarta Sans (SIL Open Font License 1.1). Built with Kotlin Multiplatform, Compose Multiplatform, Material 3, Koin, and AndroidX DataStore.</string>
+    <string name="about_license_dialog_body">Luma Link is open-source software licensed under the MIT License (Copyright 2026 guyguy2 / Happy Puppy Apps). Fonts: Space Grotesk and Plus Jakarta Sans (SIL Open Font License 1.1). Built with Kotlin Multiplatform, Compose Multiplatform, Material 3, Koin, and AndroidX DataStore.</string>
 
     <!-- Loading & Error -->
     <string name="loading_puzzles">Loading puzzles&#8230;</string>
