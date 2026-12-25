@@ -1,6 +1,7 @@
 package com.happypuppy.lumalink.ui.screens
 
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.VolumeOff
 import androidx.compose.material.icons.automirrored.outlined.VolumeUp
 import androidx.compose.material.icons.outlined.Animation
 import androidx.compose.material.icons.outlined.DeleteOutline
@@ -140,7 +141,11 @@ fun SettingsScreen(
             SettingsSwitchRow(
                 title = stringResource(Res.string.settings_sound_title),
                 subtitle = stringResource(Res.string.settings_sound_subtitle),
-                icon = Icons.AutoMirrored.Outlined.VolumeUp,
+                icon = if (settings.soundEnabled) {
+                    Icons.AutoMirrored.Outlined.VolumeUp
+                } else {
+                    Icons.AutoMirrored.Outlined.VolumeOff
+                },
                 checked = settings.soundEnabled,
                 onCheckedChange = onSoundEnabledChange,
             )

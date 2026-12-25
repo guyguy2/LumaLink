@@ -33,12 +33,18 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TooltipAnchorPosition
+import androidx.compose.material3.TooltipBox
+import androidx.compose.material3.TooltipDefaults
+import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -73,6 +79,7 @@ import com.happypuppy.lumalink.ui.viewmodels.LumaLinkUiState
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
     uiState: LumaLinkUiState,
@@ -92,17 +99,35 @@ fun HomeScreen(
             AppTopBar(
                 title = stringResource(Res.string.app_name),
                 actions = {
-                    IconButton(onClick = onOpenStats) {
-                        Icon(
-                            imageVector = Icons.Filled.BarChart,
-                            contentDescription = stringResource(Res.string.cd_open_stats),
-                        )
+                    val statsLabel = stringResource(Res.string.cd_open_stats)
+                    TooltipBox(
+                        positionProvider = TooltipDefaults.rememberTooltipPositionProvider(
+                            TooltipAnchorPosition.Below,
+                        ),
+                        tooltip = { PlainTooltip { Text(statsLabel) } },
+                        state = rememberTooltipState(),
+                    ) {
+                        IconButton(onClick = onOpenStats) {
+                            Icon(
+                                imageVector = Icons.Filled.BarChart,
+                                contentDescription = statsLabel,
+                            )
+                        }
                     }
-                    IconButton(onClick = onOpenSettings) {
-                        Icon(
-                            imageVector = Icons.Filled.Settings,
-                            contentDescription = stringResource(Res.string.cd_open_settings),
-                        )
+                    val settingsLabel = stringResource(Res.string.cd_open_settings)
+                    TooltipBox(
+                        positionProvider = TooltipDefaults.rememberTooltipPositionProvider(
+                            TooltipAnchorPosition.Below,
+                        ),
+                        tooltip = { PlainTooltip { Text(settingsLabel) } },
+                        state = rememberTooltipState(),
+                    ) {
+                        IconButton(onClick = onOpenSettings) {
+                            Icon(
+                                imageVector = Icons.Filled.Settings,
+                                contentDescription = settingsLabel,
+                            )
+                        }
                     }
                 },
             )

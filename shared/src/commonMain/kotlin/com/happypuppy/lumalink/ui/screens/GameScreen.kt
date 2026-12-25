@@ -33,15 +33,21 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TooltipAnchorPosition
+import androidx.compose.material3.TooltipBox
+import androidx.compose.material3.TooltipDefaults
+import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -93,6 +99,7 @@ import com.happypuppy.lumalink.ui.theme.tabular
 import com.happypuppy.lumalink.ui.viewmodels.LumaLinkUiState
 import org.jetbrains.compose.resources.stringResource
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun GameScreen(
     uiState: LumaLinkUiState,
@@ -144,31 +151,58 @@ fun GameScreen(
                 onNavigateBack = onNavigateBack,
                 backContentDescription = stringResource(Res.string.nav_back),
                 actions = {
-                    IconButton(onClick = onToggleSound) {
-                        Icon(
-                            imageVector = if (uiState.settings.soundEnabled) {
-                                Icons.AutoMirrored.Filled.VolumeUp
-                            } else {
-                                Icons.AutoMirrored.Filled.VolumeOff
-                            },
-                            contentDescription = if (uiState.settings.soundEnabled) {
-                                stringResource(Res.string.cd_sound_toggle_mute)
-                            } else {
-                                stringResource(Res.string.cd_sound_toggle_unmute)
-                            },
-                        )
+                    val soundLabel = if (uiState.settings.soundEnabled) {
+                        stringResource(Res.string.cd_sound_toggle_mute)
+                    } else {
+                        stringResource(Res.string.cd_sound_toggle_unmute)
                     }
-                    IconButton(onClick = onPause) {
-                        Icon(
-                            imageVector = Icons.Filled.Pause,
-                            contentDescription = stringResource(Res.string.cd_pause),
-                        )
+                    TooltipBox(
+                        positionProvider = TooltipDefaults.rememberTooltipPositionProvider(
+                            TooltipAnchorPosition.Below,
+                        ),
+                        tooltip = { PlainTooltip { Text(soundLabel) } },
+                        state = rememberTooltipState(),
+                    ) {
+                        IconButton(onClick = onToggleSound) {
+                            Icon(
+                                imageVector = if (uiState.settings.soundEnabled) {
+                                    Icons.AutoMirrored.Filled.VolumeUp
+                                } else {
+                                    Icons.AutoMirrored.Filled.VolumeOff
+                                },
+                                contentDescription = soundLabel,
+                            )
+                        }
                     }
-                    IconButton(onClick = onOpenSettings) {
-                        Icon(
-                            imageVector = Icons.Filled.Settings,
-                            contentDescription = stringResource(Res.string.cd_open_settings),
-                        )
+                    val pauseLabel = stringResource(Res.string.cd_pause)
+                    TooltipBox(
+                        positionProvider = TooltipDefaults.rememberTooltipPositionProvider(
+                            TooltipAnchorPosition.Below,
+                        ),
+                        tooltip = { PlainTooltip { Text(pauseLabel) } },
+                        state = rememberTooltipState(),
+                    ) {
+                        IconButton(onClick = onPause) {
+                            Icon(
+                                imageVector = Icons.Filled.Pause,
+                                contentDescription = pauseLabel,
+                            )
+                        }
+                    }
+                    val settingsLabel = stringResource(Res.string.cd_open_settings)
+                    TooltipBox(
+                        positionProvider = TooltipDefaults.rememberTooltipPositionProvider(
+                            TooltipAnchorPosition.Below,
+                        ),
+                        tooltip = { PlainTooltip { Text(settingsLabel) } },
+                        state = rememberTooltipState(),
+                    ) {
+                        IconButton(onClick = onOpenSettings) {
+                            Icon(
+                                imageVector = Icons.Filled.Settings,
+                                contentDescription = settingsLabel,
+                            )
+                        }
                     }
                 },
             )
@@ -541,6 +575,7 @@ private fun HudMetric(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun GameControlBar(
     canUndo: Boolean,
@@ -560,55 +595,100 @@ private fun GameControlBar(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (showLevelArrows) {
-            IconButton(
-                onClick = onPrev,
-                enabled = hasPrev,
-                modifier = Modifier.size(AppSpacing.minTouchTarget),
+            val prevLabel = stringResource(Res.string.cd_prev_level)
+            TooltipBox(
+                positionProvider = TooltipDefaults.rememberTooltipPositionProvider(
+                    TooltipAnchorPosition.Above,
+                ),
+                tooltip = { PlainTooltip { Text(prevLabel) } },
+                state = rememberTooltipState(),
+            ) {
+                IconButton(
+                    onClick = onPrev,
+                    enabled = hasPrev,
+                    modifier = Modifier.size(AppSpacing.minTouchTarget),
+                ) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+                        contentDescription = prevLabel,
+                    )
+                }
+            }
+        }
+        val undoLabel = stringResource(Res.string.cd_undo)
+        TooltipBox(
+            positionProvider = TooltipDefaults.rememberTooltipPositionProvider(
+                TooltipAnchorPosition.Above,
+            ),
+            tooltip = { PlainTooltip { Text(undoLabel) } },
+            state = rememberTooltipState(),
+        ) {
+            FilledTonalIconButton(
+                onClick = onUndo,
+                enabled = canUndo,
+                modifier = Modifier.size(52.dp),
             ) {
                 Icon(
-                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
-                    contentDescription = stringResource(Res.string.cd_prev_level),
+                    imageVector = Icons.AutoMirrored.Filled.Undo,
+                    contentDescription = undoLabel,
                 )
             }
         }
-        FilledTonalIconButton(
-            onClick = onUndo,
-            enabled = canUndo,
-            modifier = Modifier.size(52.dp),
+        val resetLabel = stringResource(Res.string.cd_reset_board)
+        TooltipBox(
+            positionProvider = TooltipDefaults.rememberTooltipPositionProvider(
+                TooltipAnchorPosition.Above,
+            ),
+            tooltip = { PlainTooltip { Text(resetLabel) } },
+            state = rememberTooltipState(),
         ) {
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.Undo,
-                contentDescription = stringResource(Res.string.cd_undo),
-            )
-        }
-        FilledTonalIconButton(
-            onClick = onReset,
-            modifier = Modifier.size(52.dp),
-        ) {
-            Icon(
-                imageVector = Icons.Filled.Refresh,
-                contentDescription = stringResource(Res.string.cd_reset_board),
-            )
-        }
-        FilledTonalIconButton(
-            onClick = onHint,
-            modifier = Modifier.size(52.dp),
-        ) {
-            Icon(
-                imageVector = Icons.Filled.Lightbulb,
-                contentDescription = stringResource(Res.string.cd_hint),
-            )
-        }
-        if (showLevelArrows) {
-            IconButton(
-                onClick = onNext,
-                enabled = hasNext,
-                modifier = Modifier.size(AppSpacing.minTouchTarget),
+            FilledTonalIconButton(
+                onClick = onReset,
+                modifier = Modifier.size(52.dp),
             ) {
                 Icon(
-                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                    contentDescription = stringResource(Res.string.cd_next_level),
+                    imageVector = Icons.Filled.Refresh,
+                    contentDescription = resetLabel,
                 )
+            }
+        }
+        val hintLabel = stringResource(Res.string.cd_hint)
+        TooltipBox(
+            positionProvider = TooltipDefaults.rememberTooltipPositionProvider(
+                TooltipAnchorPosition.Above,
+            ),
+            tooltip = { PlainTooltip { Text(hintLabel) } },
+            state = rememberTooltipState(),
+        ) {
+            FilledTonalIconButton(
+                onClick = onHint,
+                modifier = Modifier.size(52.dp),
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Lightbulb,
+                    contentDescription = hintLabel,
+                )
+            }
+        }
+        if (showLevelArrows) {
+            val nextLabel = stringResource(Res.string.cd_next_level)
+            TooltipBox(
+                positionProvider = TooltipDefaults.rememberTooltipPositionProvider(
+                    TooltipAnchorPosition.Above,
+                ),
+                tooltip = { PlainTooltip { Text(nextLabel) } },
+                state = rememberTooltipState(),
+            ) {
+                IconButton(
+                    onClick = onNext,
+                    enabled = hasNext,
+                    modifier = Modifier.size(AppSpacing.minTouchTarget),
+                ) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                        contentDescription = nextLabel,
+                    )
+                }
             }
         }
     }
