@@ -4,6 +4,11 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
+    <group
+        android:pivotX="54"
+        android:pivotY="54"
+        android:scaleX="0.93"
+        android:scaleY="0.93">
 
     <!-- Faint 3x3 cell pads within safe 66dp zone (centers 36, 54, 72) -->
     <path
@@ -138,4 +143,5 @@
     <path
         android:fillColor="#FFFFFBF0"
         android:pathData="M36,69.9A2.1,2.1 0 1 1 35.99,69.9Z M72,69.9A2.1,2.1 0 1 1 71.99,69.9Z" />
+    </group>
 </vector>
