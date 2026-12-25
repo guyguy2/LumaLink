@@ -23,6 +23,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import com.happypuppy.lumalink.resources.Res
@@ -58,6 +59,7 @@ fun StatsScreen(
     modifier: Modifier = Modifier,
 ) {
     val accents = LocalLumaAccentColors.current
+    val isLargeFont = LocalDensity.current.fontScale >= 1.5f
     val totalSolved = uiState.totalSolvedPackLevels + uiState.progress.dailyResults.size
 
     Scaffold(
@@ -79,7 +81,9 @@ fun StatsScreen(
         ) {
             if (totalSolved == 0) {
                 Box(
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState()),
                     contentAlignment = Alignment.Center,
                 ) {
                     AppEmptyState(
@@ -108,40 +112,72 @@ fun StatsScreen(
                             .semantics { heading() },
                     )
 
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(AppSpacing.md),
-                    ) {
-                        StatTileCard(
-                            label = stringResource(Res.string.stats_puzzles_solved),
-                            value = "$totalSolved",
-                            valueColor = accents.solvedGreen,
-                            modifier = Modifier.weight(1f),
-                        )
-                        StatTileCard(
-                            label = stringResource(Res.string.stats_perfect_stars),
-                            value = "${uiState.totalPerfectStars}",
-                            valueColor = accents.starGold,
-                            modifier = Modifier.weight(1f),
-                        )
-                    }
+                    if (isLargeFont) {
+                        Column(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalArrangement = Arrangement.spacedBy(AppSpacing.md),
+                        ) {
+                            StatTileCard(
+                                label = stringResource(Res.string.stats_puzzles_solved),
+                                value = "$totalSolved",
+                                valueColor = accents.solvedGreen,
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                            StatTileCard(
+                                label = stringResource(Res.string.stats_perfect_stars),
+                                value = "${uiState.totalPerfectStars}",
+                                valueColor = accents.starGold,
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                            StatTileCard(
+                                label = stringResource(Res.string.stats_daily_streak),
+                                value = "${uiState.currentDailyStreak}",
+                                valueColor = accents.streakFlame,
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                            StatTileCard(
+                                label = stringResource(Res.string.stats_total_moves),
+                                value = "${uiState.progress.totalMoves}",
+                                valueColor = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        }
+                    } else {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(AppSpacing.md),
+                        ) {
+                            StatTileCard(
+                                label = stringResource(Res.string.stats_puzzles_solved),
+                                value = "$totalSolved",
+                                valueColor = accents.solvedGreen,
+                                modifier = Modifier.weight(1f),
+                            )
+                            StatTileCard(
+                                label = stringResource(Res.string.stats_perfect_stars),
+                                value = "${uiState.totalPerfectStars}",
+                                valueColor = accents.starGold,
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
 
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(AppSpacing.md),
-                    ) {
-                        StatTileCard(
-                            label = stringResource(Res.string.stats_daily_streak),
-                            value = "${uiState.currentDailyStreak}",
-                            valueColor = accents.streakFlame,
-                            modifier = Modifier.weight(1f),
-                        )
-                        StatTileCard(
-                            label = stringResource(Res.string.stats_total_moves),
-                            value = "${uiState.progress.totalMoves}",
-                            valueColor = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.weight(1f),
-                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(AppSpacing.md),
+                        ) {
+                            StatTileCard(
+                                label = stringResource(Res.string.stats_daily_streak),
+                                value = "${uiState.currentDailyStreak}",
+                                valueColor = accents.streakFlame,
+                                modifier = Modifier.weight(1f),
+                            )
+                            StatTileCard(
+                                label = stringResource(Res.string.stats_total_moves),
+                                value = "${uiState.progress.totalMoves}",
+                                valueColor = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
                     }
 
                     SettingsSection(title = stringResource(Res.string.stats_packs_heading)) {
@@ -159,20 +195,40 @@ fun StatsScreen(
                                     .padding(horizontal = AppSpacing.lg, vertical = AppSpacing.md),
                                 verticalArrangement = Arrangement.spacedBy(AppSpacing.sm),
                             ) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                ) {
-                                    Text(
-                                        text = packDisplayName(pack.id),
-                                        style = MaterialTheme.typography.titleMedium,
-                                        color = MaterialTheme.colorScheme.onSurface,
-                                    )
-                                    Text(
-                                        text = stringResource(Res.string.pack_progress_format, solved, pack.levelCount),
-                                        style = MaterialTheme.typography.bodyMedium.tabular(),
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
+                                if (isLargeFont) {
+                                    Column(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        verticalArrangement = Arrangement.spacedBy(AppSpacing.xs),
+                                    ) {
+                                        Text(
+                                            text = packDisplayName(pack.id),
+                                            style = MaterialTheme.typography.titleMedium,
+                                            color = MaterialTheme.colorScheme.onSurface,
+                                        )
+                                        Text(
+                                            text = stringResource(Res.string.pack_progress_format, solved, pack.levelCount),
+                                            style = MaterialTheme.typography.bodyMedium.tabular(),
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
+                                } else {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.spacedBy(AppSpacing.sm),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                    ) {
+                                        Text(
+                                            text = packDisplayName(pack.id),
+                                            style = MaterialTheme.typography.titleMedium,
+                                            color = MaterialTheme.colorScheme.onSurface,
+                                            modifier = Modifier.weight(1f),
+                                        )
+                                        Text(
+                                            text = stringResource(Res.string.pack_progress_format, solved, pack.levelCount),
+                                            style = MaterialTheme.typography.bodyMedium.tabular(),
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
                                 }
                                 LinearProgressIndicator(
                                     progress = { fraction },

@@ -5,16 +5,19 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -41,6 +44,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -89,6 +93,7 @@ fun DailyScreen(
 ) {
     val today = uiState.today
     val accents = LocalLumaAccentColors.current
+    val isLargeFont = LocalDensity.current.fontScale >= 1.5f
     var displayYear by rememberSaveable(today.year) { mutableIntStateOf(today.year) }
     var displayMonth by rememberSaveable(today.month.number) { mutableIntStateOf(today.month.number) }
 
@@ -128,27 +133,55 @@ fun DailyScreen(
                     ),
                     border = darkModeCardBorder(),
                 ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(AppSpacing.lg),
-                        horizontalArrangement = Arrangement.SpaceEvenly,
-                    ) {
-                        DailyMetricColumn(
-                            label = stringResource(Res.string.daily_current_streak_label),
-                            value = "${uiState.currentDailyStreak}",
-                            tint = accents.streakFlame,
-                        )
-                        DailyMetricColumn(
-                            label = stringResource(Res.string.daily_best_streak_label),
-                            value = "${uiState.longestDailyStreak}",
-                            tint = accents.starGold,
-                        )
-                        DailyMetricColumn(
-                            label = stringResource(Res.string.daily_total_solved_label),
-                            value = "${uiState.progress.dailyResults.size}",
-                            tint = accents.solvedGreen,
-                        )
+                    if (isLargeFont) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(AppSpacing.lg),
+                            verticalArrangement = Arrangement.spacedBy(AppSpacing.md),
+                        ) {
+                            DailyMetricRow(
+                                label = stringResource(Res.string.daily_current_streak_label),
+                                value = "${uiState.currentDailyStreak}",
+                                tint = accents.streakFlame,
+                            )
+                            DailyMetricRow(
+                                label = stringResource(Res.string.daily_best_streak_label),
+                                value = "${uiState.longestDailyStreak}",
+                                tint = accents.starGold,
+                            )
+                            DailyMetricRow(
+                                label = stringResource(Res.string.daily_total_solved_label),
+                                value = "${uiState.progress.dailyResults.size}",
+                                tint = accents.solvedGreen,
+                            )
+                        }
+                    } else {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(AppSpacing.lg),
+                            horizontalArrangement = Arrangement.SpaceEvenly,
+                        ) {
+                            DailyMetricColumn(
+                                label = stringResource(Res.string.daily_current_streak_label),
+                                value = "${uiState.currentDailyStreak}",
+                                tint = accents.streakFlame,
+                                modifier = Modifier.weight(1f),
+                            )
+                            DailyMetricColumn(
+                                label = stringResource(Res.string.daily_best_streak_label),
+                                value = "${uiState.longestDailyStreak}",
+                                tint = accents.starGold,
+                                modifier = Modifier.weight(1f),
+                            )
+                            DailyMetricColumn(
+                                label = stringResource(Res.string.daily_total_solved_label),
+                                value = "${uiState.progress.dailyResults.size}",
+                                tint = accents.solvedGreen,
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
                     }
                 }
 
@@ -196,7 +229,10 @@ fun DailyScreen(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(AppSpacing.md),
+                            .padding(
+                                horizontal = if (isLargeFont) AppSpacing.sm else AppSpacing.md,
+                                vertical = AppSpacing.md,
+                            ),
                         verticalArrangement = Arrangement.spacedBy(AppSpacing.sm),
                     ) {
                         val monthLabel = formatYearMonth(displayYear, displayMonth)
@@ -253,13 +289,18 @@ fun DailyScreen(
                             stringResource(Res.string.weekday_fri),
                             stringResource(Res.string.weekday_sat),
                         )
-                        Row(modifier = Modifier.fillMaxWidth()) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(AppSpacing.xs),
+                        ) {
                             weekdays.forEach { day ->
                                 Text(
                                     text = day,
                                     style = MaterialTheme.typography.labelMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     textAlign = TextAlign.Center,
+                                    maxLines = 1,
+                                    softWrap = false,
                                     modifier = Modifier.weight(1f),
                                 )
                             }
@@ -273,13 +314,27 @@ fun DailyScreen(
 
                         for (week in 0 until rowCount) {
                             Row(
-                                modifier = Modifier.fillMaxWidth(),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .then(if (isLargeFont) Modifier.height(IntrinsicSize.Min) else Modifier),
                                 horizontalArrangement = Arrangement.spacedBy(AppSpacing.xs),
                             ) {
                                 for (col in 0 until 7) {
                                     val dayNum = week * 7 + col - leadingBlanks + 1
                                     if (dayNum !in 1..daysCount) {
-                                        Spacer(modifier = Modifier.weight(1f).aspectRatio(1f))
+                                        Spacer(
+                                            modifier = Modifier
+                                                .weight(1f)
+                                                .then(
+                                                    if (isLargeFont) {
+                                                        Modifier
+                                                            .fillMaxHeight()
+                                                            .heightIn(min = AppSpacing.minTouchTarget)
+                                                    } else {
+                                                        Modifier.aspectRatio(1f)
+                                                    },
+                                                ),
+                                        )
                                     } else {
                                         val date = LocalDate(displayYear, displayMonth, dayNum)
                                         val isFuture = date > today
@@ -316,8 +371,17 @@ fun DailyScreen(
                                         Surface(
                                             modifier = Modifier
                                                 .weight(1f)
-                                                .defaultMinSize(minHeight = 44.dp)
-                                                .aspectRatio(1f)
+                                                .then(
+                                                    if (isLargeFont) {
+                                                        Modifier
+                                                            .fillMaxHeight()
+                                                            .heightIn(min = AppSpacing.minTouchTarget)
+                                                    } else {
+                                                        Modifier
+                                                            .defaultMinSize(minHeight = AppSpacing.minTouchTarget)
+                                                            .aspectRatio(1f)
+                                                    },
+                                                )
                                                 .semantics { contentDescription = dayCd }
                                                 .then(
                                                     if (!isFuture) {
@@ -333,7 +397,12 @@ fun DailyScreen(
                                             border = border,
                                         ) {
                                             Column(
-                                                modifier = Modifier.fillMaxSize(),
+                                                modifier = Modifier
+                                                    .fillMaxSize()
+                                                    .padding(
+                                                        horizontal = 2.dp,
+                                                        vertical = if (isLargeFont) AppSpacing.xs else 0.dp,
+                                                    ),
                                                 verticalArrangement = Arrangement.Center,
                                                 horizontalAlignment = Alignment.CenterHorizontally,
                                             ) {
@@ -341,6 +410,8 @@ fun DailyScreen(
                                                     text = dayNum.toString(),
                                                     style = MaterialTheme.typography.labelLarge.tabular(),
                                                     color = fg,
+                                                    maxLines = 1,
+                                                    softWrap = false,
                                                 )
                                                 if (isPerfect || isSolved) {
                                                     Icon(
@@ -369,8 +440,12 @@ private fun DailyMetricColumn(
     label: String,
     value: String,
     tint: androidx.compose.ui.graphics.Color,
+    modifier: Modifier = Modifier,
 ) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(
+        modifier = modifier,
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
         Text(
             text = value,
             style = MaterialTheme.typography.headlineMedium.tabular(),
@@ -382,6 +457,33 @@ private fun DailyMetricColumn(
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
+        )
+    }
+}
+
+@Composable
+private fun DailyMetricRow(
+    label: String,
+    value: String,
+    tint: androidx.compose.ui.graphics.Color,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.weight(1f),
+        )
+        Spacer(modifier = Modifier.width(AppSpacing.md))
+        Text(
+            text = value,
+            style = MaterialTheme.typography.headlineSmall.tabular(),
+            color = tint,
         )
     }
 }

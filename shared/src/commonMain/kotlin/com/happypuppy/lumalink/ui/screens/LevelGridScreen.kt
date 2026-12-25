@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -31,6 +32,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -62,6 +64,7 @@ fun LevelGridScreen(
     val perfectCount = uiState.perfectCountForPack(packId)
     val nextUnsolvedIdx = levels.indexOfFirst { !uiState.progress.solvedLevels.containsKey(it.id) }
     val accents = LocalLumaAccentColors.current
+    val isLargeFont = LocalDensity.current.fontScale >= 1.5f
 
     Scaffold(
         modifier = modifier,
@@ -92,10 +95,18 @@ fun LevelGridScreen(
                     modifier = Modifier.padding(horizontal = AppSpacing.lg, vertical = AppSpacing.xs),
                 )
                 BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-                    val columns = when {
-                        maxWidth >= 720.dp -> 8
-                        maxWidth >= 520.dp -> 6
-                        else -> 5
+                    val columns = if (isLargeFont) {
+                        when {
+                            maxWidth >= 720.dp -> 5
+                            maxWidth >= 520.dp -> 4
+                            else -> 3
+                        }
+                    } else {
+                        when {
+                            maxWidth >= 720.dp -> 8
+                            maxWidth >= 520.dp -> 6
+                            else -> 5
+                        }
                     }
                     LazyVerticalGrid(
                         columns = GridCells.Fixed(columns),
@@ -134,8 +145,17 @@ fun LevelGridScreen(
 
                             Surface(
                                 modifier = Modifier
-                                    .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
-                                    .aspectRatio(1f)
+                                    .defaultMinSize(
+                                        minWidth = AppSpacing.minTouchTarget,
+                                        minHeight = AppSpacing.minTouchTarget,
+                                    )
+                                    .then(
+                                        if (isLargeFont) {
+                                            Modifier.heightIn(min = AppSpacing.minTouchTarget)
+                                        } else {
+                                            Modifier.aspectRatio(1f)
+                                        },
+                                    )
                                     .semantics { contentDescription = tileCd }
                                     .clickable(role = Role.Button) { onSelectLevel(idx) },
                                 shape = MaterialTheme.shapes.medium,
@@ -143,7 +163,15 @@ fun LevelGridScreen(
                                 border = border,
                             ) {
                                 Column(
-                                    modifier = Modifier.fillMaxSize().padding(AppSpacing.xs),
+                                    modifier = if (isLargeFont) {
+                                        Modifier
+                                            .fillMaxWidth()
+                                            .padding(horizontal = AppSpacing.xs, vertical = AppSpacing.sm)
+                                    } else {
+                                        Modifier
+                                            .fillMaxSize()
+                                            .padding(AppSpacing.xs)
+                                    },
                                     verticalArrangement = Arrangement.Center,
                                     horizontalAlignment = Alignment.CenterHorizontally,
                                 ) {
@@ -151,8 +179,25 @@ fun LevelGridScreen(
                                         text = (idx + 1).toString(),
                                         style = MaterialTheme.typography.titleMedium.tabular(),
                                         color = textColor,
+                                        maxLines = 1,
+                                        softWrap = false,
                                     )
-                                    if (isPerfect || isSolved) {
+                                    if (isLargeFont) {
+                                        Spacer(modifier = Modifier.height(2.dp))
+                                        Box(
+                                            modifier = Modifier.height(16.dp),
+                                            contentAlignment = Alignment.Center,
+                                        ) {
+                                            if (isPerfect || isSolved) {
+                                                Icon(
+                                                    imageVector = if (isPerfect) Icons.Filled.Star else Icons.Filled.Check,
+                                                    contentDescription = null,
+                                                    tint = if (isPerfect) accents.starGold else accents.solvedGreen,
+                                                    modifier = Modifier.size(16.dp),
+                                                )
+                                            }
+                                        }
+                                    } else if (isPerfect || isSolved) {
                                         Spacer(modifier = Modifier.height(2.dp))
                                         Row(verticalAlignment = Alignment.CenterVertically) {
                                             Icon(

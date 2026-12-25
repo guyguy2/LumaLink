@@ -29,9 +29,14 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -46,14 +51,29 @@ fun AppTopBar(
     backContentDescription: String? = null,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
+    val fontScale = LocalDensity.current.fontScale
+    val isLargeFont = fontScale >= 1.5f
+    var titleLineCount by remember(title) { mutableIntStateOf(1) }
+    val expandedHeight = when {
+        !isLargeFont -> TopAppBarDefaults.TopAppBarExpandedHeight
+        titleLineCount > 1 -> (TopAppBarDefaults.TopAppBarExpandedHeight * fontScale).coerceIn(96.dp, 128.dp)
+        else -> 72.dp
+    }
+
     TopAppBar(
         modifier = modifier,
+        expandedHeight = expandedHeight,
         title = {
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleLarge,
-                maxLines = 1,
+                maxLines = if (isLargeFont) 2 else 1,
                 overflow = TextOverflow.Ellipsis,
+                onTextLayout = { result ->
+                    if (result.lineCount != titleLineCount) {
+                        titleLineCount = result.lineCount
+                    }
+                },
             )
         },
         navigationIcon = {
@@ -175,24 +195,58 @@ fun AppEmptyState(
             textAlign = TextAlign.Center,
         )
         if (!primaryActionLabel.isNullOrBlank() && onPrimaryAction != null) {
+            val isLargeFont = LocalDensity.current.fontScale >= 1.5f
             Spacer(modifier = Modifier.height(AppSpacing.xl))
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(AppSpacing.md),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                if (!secondaryActionLabel.isNullOrBlank() && onSecondaryAction != null) {
-                    OutlinedButton(
-                        onClick = onSecondaryAction,
-                        modifier = Modifier.heightIn(min = AppSpacing.minTouchTarget),
+            if (isLargeFont) {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(AppSpacing.sm),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Button(
+                        onClick = onPrimaryAction,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = AppSpacing.minTouchTarget),
                     ) {
-                        Text(text = secondaryActionLabel)
+                        Text(
+                            text = primaryActionLabel,
+                            textAlign = TextAlign.Center,
+                        )
+                    }
+                    if (!secondaryActionLabel.isNullOrBlank() && onSecondaryAction != null) {
+                        OutlinedButton(
+                            onClick = onSecondaryAction,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = AppSpacing.minTouchTarget),
+                        ) {
+                            Text(
+                                text = secondaryActionLabel,
+                                textAlign = TextAlign.Center,
+                            )
+                        }
                     }
                 }
-                Button(
-                    onClick = onPrimaryAction,
-                    modifier = Modifier.heightIn(min = AppSpacing.minTouchTarget),
+            } else {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(AppSpacing.md),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(text = primaryActionLabel)
+                    if (!secondaryActionLabel.isNullOrBlank() && onSecondaryAction != null) {
+                        OutlinedButton(
+                            onClick = onSecondaryAction,
+                            modifier = Modifier.heightIn(min = AppSpacing.minTouchTarget),
+                        ) {
+                            Text(text = secondaryActionLabel)
+                        }
+                    }
+                    Button(
+                        onClick = onPrimaryAction,
+                        modifier = Modifier.heightIn(min = AppSpacing.minTouchTarget),
+                    ) {
+                        Text(text = primaryActionLabel)
+                    }
                 }
             }
         }

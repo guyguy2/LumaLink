@@ -80,6 +80,17 @@ class TypographyGuardTest {
     }
 
     @Test
+    fun all15Slots_meetMinimum12SpFloor() {
+        (displaySlots + bodyAndLabelSlots).forEach { (name, style) ->
+            assertTrue("$name must define explicit sp fontSize", style.fontSize.isSp)
+            assertTrue(
+                "$name fontSize (${style.fontSize}) must be >= 12.sp",
+                style.fontSize.value >= 12f,
+            )
+        }
+    }
+
+    @Test
     fun tabularHelper_appliesTnumFeature() {
         assertEquals("tnum", AppTypography.titleMedium.tabular().fontFeatureSettings)
     }

@@ -15,7 +15,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -43,6 +45,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.happypuppy.lumalink.domain.model.BoardState
@@ -204,7 +207,8 @@ fun GameScreen(
                     Column(
                         modifier = Modifier
                             .weight(0.9f)
-                            .widthIn(max = 360.dp),
+                            .widthIn(max = 360.dp)
+                            .verticalScroll(rememberScrollState()),
                         verticalArrangement = Arrangement.spacedBy(AppSpacing.lg),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
@@ -271,7 +275,7 @@ fun GameScreen(
                                 Spacer(modifier = Modifier.height(AppSpacing.sm))
                                 Text(
                                     text = stringResource(Res.string.game_fill_all_hint),
-                                    style = MaterialTheme.typography.bodySmall,
+                                    style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.primary,
                                     textAlign = TextAlign.Center,
                                 )
@@ -439,6 +443,16 @@ private fun GameStatsStrip(
     bestMoves: Int?,
     modifier: Modifier = Modifier,
 ) {
+    val isLargeFont = LocalDensity.current.fontScale >= 1.5f
+    val flowsLabel = stringResource(Res.string.hud_flows_label)
+    val flowsValue = stringResource(Res.string.hud_ratio_format, board.connectedCount, board.level.pairCount)
+    val movesLabel = stringResource(Res.string.hud_moves_label)
+    val movesValue = "${board.moveCount}"
+    val fillLabel = stringResource(Res.string.hud_fill_label)
+    val fillValue = stringResource(Res.string.hud_percent_format, board.fillPercentage)
+    val bestLabel = stringResource(Res.string.hud_best_label)
+    val bestValue = bestMoves?.toString() ?: stringResource(Res.string.hud_dash)
+
     Card(
         modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
@@ -447,28 +461,56 @@ private fun GameStatsStrip(
         ),
         border = darkModeCardBorder(),
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = AppSpacing.md, vertical = AppSpacing.md),
-            horizontalArrangement = Arrangement.SpaceEvenly,
-        ) {
-            HudMetric(
-                label = stringResource(Res.string.hud_flows_label),
-                value = stringResource(Res.string.hud_ratio_format, board.connectedCount, board.level.pairCount),
-            )
-            HudMetric(
-                label = stringResource(Res.string.hud_moves_label),
-                value = "${board.moveCount}",
-            )
-            HudMetric(
-                label = stringResource(Res.string.hud_fill_label),
-                value = stringResource(Res.string.hud_percent_format, board.fillPercentage),
-            )
-            HudMetric(
-                label = stringResource(Res.string.hud_best_label),
-                value = bestMoves?.toString() ?: stringResource(Res.string.hud_dash),
-            )
+        if (isLargeFont) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = AppSpacing.md, vertical = AppSpacing.sm),
+                verticalArrangement = Arrangement.spacedBy(AppSpacing.sm),
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(AppSpacing.sm),
+                ) {
+                    HudMetric(
+                        label = flowsLabel,
+                        value = flowsValue,
+                        modifier = Modifier.weight(1f),
+                    )
+                    HudMetric(
+                        label = movesLabel,
+                        value = movesValue,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(AppSpacing.sm),
+                ) {
+                    HudMetric(
+                        label = fillLabel,
+                        value = fillValue,
+                        modifier = Modifier.weight(1f),
+                    )
+                    HudMetric(
+                        label = bestLabel,
+                        value = bestValue,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
+        } else {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = AppSpacing.md, vertical = AppSpacing.md),
+                horizontalArrangement = Arrangement.SpaceEvenly,
+            ) {
+                HudMetric(label = flowsLabel, value = flowsValue)
+                HudMetric(label = movesLabel, value = movesValue)
+                HudMetric(label = fillLabel, value = fillValue)
+                HudMetric(label = bestLabel, value = bestValue)
+            }
         }
     }
 }
@@ -477,18 +519,24 @@ private fun GameStatsStrip(
 private fun HudMetric(
     label: String,
     value: String,
+    modifier: Modifier = Modifier,
 ) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(
+        modifier = modifier,
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
         Text(
             text = label,
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
         )
         Spacer(modifier = Modifier.height(2.dp))
         Text(
             text = value,
             style = MaterialTheme.typography.titleMedium.tabular(),
             color = MaterialTheme.colorScheme.onSurface,
+            textAlign = TextAlign.Center,
         )
     }
 }

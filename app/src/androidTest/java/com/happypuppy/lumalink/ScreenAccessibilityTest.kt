@@ -4,6 +4,10 @@ import android.content.pm.ActivityInfo
 import android.content.res.Configuration
 import android.os.SystemClock
 import androidx.activity.ComponentActivity
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.GridView
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assert
@@ -49,6 +53,7 @@ import com.happypuppy.lumalink.ui.screens.LevelGridScreen
 import com.happypuppy.lumalink.ui.screens.PacksScreen
 import com.happypuppy.lumalink.ui.screens.SettingsScreen
 import com.happypuppy.lumalink.ui.screens.StatsScreen
+import com.happypuppy.lumalink.ui.shared.AppEmptyState
 import com.happypuppy.lumalink.ui.theme.LumaLinkTheme
 import com.happypuppy.lumalink.ui.viewmodels.LumaLinkUiState
 import kotlinx.datetime.LocalDate
@@ -359,6 +364,195 @@ class ScreenAccessibilityTest {
                 }
             }
         }
+        checkAllWindows()
+    }
+
+    @Test
+    fun fontScale2x_dailyScreen_passesAccessibilityChecksAndAdaptsLayout() {
+        rule.setContent {
+            val baseDensity = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(baseDensity.density, fontScale = 2.0f)) {
+                LumaLinkTheme(themeMode = ThemeMode.DARK) {
+                    DailyScreen(
+                        uiState = sampleUiState(ThemeMode.DARK),
+                        onPlayDailyDate = {},
+                        onNavigateBack = {},
+                    )
+                }
+            }
+        }
+        rule.waitForIdle()
+        val currentStreakBounds = rule.onNodeWithText("Current Streak").getUnclippedBoundsInRoot()
+        val bestStreakBounds = rule.onNodeWithText("Best Streak").getUnclippedBoundsInRoot()
+        assertTrue(
+            "Streak metrics should stack vertically at 2.0x font scale",
+            bestStreakBounds.top >= currentStreakBounds.bottom,
+        )
+        val solvedDayBounds = rule.onNodeWithContentDescription("Day 22, perfect star")
+            .performScrollTo()
+            .getUnclippedBoundsInRoot()
+        assertTrue(
+            "Daily tile height (${solvedDayBounds.bottom - solvedDayBounds.top}) must be >= 48.dp",
+            (solvedDayBounds.bottom - solvedDayBounds.top) >= 48.dp,
+        )
+        checkAllWindows()
+    }
+
+    @Test
+    fun fontScale2x_levelGridScreen_reducesColumnsAndPassesAccessibilityChecks() {
+        val baseLevel = sampleLevel()
+        val levels = (0 until 10).map { idx ->
+            baseLevel.copy(id = "pack_5x5_${idx + 1}", index = idx)
+        }
+        val state = sampleUiState(ThemeMode.DARK).copy(
+            progress = GameProgress(
+                solvedLevels = mapOf(
+                    "pack_5x5_1" to LevelProgress(bestMoves = 2, isPerfect = true),
+                    "pack_5x5_2" to LevelProgress(bestMoves = 4, isPerfect = false),
+                ),
+            ),
+            catalog = PackCatalog(
+                packs = listOf(PackInfo("pack_5x5", "pack_5x5", 5, levels.size)),
+                levelsByPack = mapOf("pack_5x5" to levels),
+            ),
+        )
+        rule.setContent {
+            val baseDensity = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(baseDensity.density, fontScale = 2.0f)) {
+                LumaLinkTheme(themeMode = ThemeMode.DARK) {
+                    LevelGridScreen(
+                        packId = "pack_5x5",
+                        uiState = state,
+                        onSelectLevel = {},
+                        onNavigateBack = {},
+                    )
+                }
+            }
+        }
+        rule.waitForIdle()
+        val tile1Bounds = rule.onNodeWithContentDescription("Level 1, perfect star").getUnclippedBoundsInRoot()
+        val tile4Bounds = rule.onNodeWithContentDescription("Level 4, unsolved").getUnclippedBoundsInRoot()
+        assertTrue(
+            "Level tile height (${tile1Bounds.bottom - tile1Bounds.top}) must be >= 48.dp",
+            (tile1Bounds.bottom - tile1Bounds.top) >= 48.dp,
+        )
+        assertTrue(
+            "Level 4 should wrap to a new row when reduced to 3 columns at 2.0x font scale",
+            tile4Bounds.top >= tile1Bounds.bottom,
+        )
+        checkAllWindows()
+    }
+
+    @Test
+    fun fontScale2x_gameScreen_wrapsHudTo2x2AndPassesAccessibilityChecks() {
+        rule.setContent {
+            val baseDensity = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(baseDensity.density, fontScale = 2.0f)) {
+                LumaLinkTheme(themeMode = ThemeMode.DARK) {
+                    GameScreen(
+                        uiState = sampleUiState(ThemeMode.DARK),
+                        onStartDrag = {},
+                        onDragTo = {},
+                        onEndDrag = {},
+                        onTapCell = {},
+                        onUndo = {},
+                        onReset = {},
+                        onHint = {},
+                        onPause = {},
+                        onResume = {},
+                        onPrevLevel = {},
+                        onNextLevel = {},
+                        onToggleSound = {},
+                        onOpenSettings = {},
+                        onNavigateBack = {},
+                        onDismissComplete = {},
+                    )
+                }
+            }
+        }
+        rule.waitForIdle()
+        val flowsBounds = rule.onNodeWithText("Flows").getUnclippedBoundsInRoot()
+        val movesBounds = rule.onNodeWithText("Moves").getUnclippedBoundsInRoot()
+        val fillBounds = rule.onNodeWithText("Fill").getUnclippedBoundsInRoot()
+        assertTrue(
+            "Moves should sit beside Flows in top HUD row at 2.0x font scale",
+            movesBounds.left >= flowsBounds.right,
+        )
+        assertTrue(
+            "Fill should wrap to second HUD row below Flows at 2.0x font scale",
+            fillBounds.top >= flowsBounds.bottom,
+        )
+        checkAllWindows()
+    }
+
+    @Test
+    fun fontScale2x_statsAndPacksAndEmptyState_passAccessibilityChecks() {
+        rule.setContent {
+            val baseDensity = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(baseDensity.density, fontScale = 2.0f)) {
+                LumaLinkTheme(themeMode = ThemeMode.LIGHT) {
+                    StatsScreen(
+                        uiState = sampleUiState(ThemeMode.LIGHT),
+                        onPlayNow = {},
+                        onNavigateBack = {},
+                    )
+                }
+            }
+        }
+        rule.waitForIdle()
+        val solvedBounds = rule.onNodeWithText("Puzzles Solved").getUnclippedBoundsInRoot()
+        val starsBounds = rule.onNodeWithText("Perfect Stars").getUnclippedBoundsInRoot()
+        assertTrue(
+            "Stat cards should stack vertically at 2.0x font scale",
+            starsBounds.top >= solvedBounds.bottom,
+        )
+        checkAllWindows()
+    }
+
+    @Test
+    fun fontScale2x_packsScreen_passesAccessibilityChecks() {
+        rule.setContent {
+            val baseDensity = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(baseDensity.density, fontScale = 2.0f)) {
+                LumaLinkTheme(themeMode = ThemeMode.DARK) {
+                    PacksScreen(
+                        uiState = sampleUiState(ThemeMode.DARK),
+                        onSelectPack = {},
+                        onNavigateBack = {},
+                    )
+                }
+            }
+        }
+        checkAllWindows()
+    }
+
+    @Test
+    fun fontScale2x_appEmptyState_stacksActionButtonsAndPassesAccessibilityChecks() {
+        rule.setContent {
+            val baseDensity = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(baseDensity.density, fontScale = 2.0f)) {
+                LumaLinkTheme(themeMode = ThemeMode.DARK) {
+                    Surface(color = MaterialTheme.colorScheme.surface) {
+                        AppEmptyState(
+                            icon = Icons.Filled.GridView,
+                            title = "No puzzles solved yet",
+                            subtitle = "Complete your first board to start tracking progress.",
+                            primaryActionLabel = "Play Now",
+                            onPrimaryAction = {},
+                            secondaryActionLabel = "Browse Packs",
+                            onSecondaryAction = {},
+                        )
+                    }
+                }
+            }
+        }
+        rule.waitForIdle()
+        val primaryBounds = rule.onNodeWithText("Play Now").getUnclippedBoundsInRoot()
+        val secondaryBounds = rule.onNodeWithText("Browse Packs").getUnclippedBoundsInRoot()
+        assertTrue(
+            "Empty-state action buttons should stack vertically at 2.0x font scale",
+            secondaryBounds.top >= primaryBounds.bottom,
+        )
         checkAllWindows()
     }
 }

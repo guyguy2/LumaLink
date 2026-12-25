@@ -32,6 +32,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.happypuppy.lumalink.domain.model.PackInfo
@@ -79,7 +80,8 @@ fun PacksScreen(
                     .widthIn(max = AppSpacing.maxContentWidth)
                     .fillMaxSize(),
             ) {
-                val columns = if (maxWidth >= 600.dp) 2 else 1
+                val isLargeFont = LocalDensity.current.fontScale >= 1.5f
+                val columns = if (maxWidth >= 600.dp && !isLargeFont) 2 else 1
                 LazyVerticalGrid(
                     columns = GridCells.Fixed(columns),
                     contentPadding = PaddingValues(AppSpacing.lg),
@@ -109,6 +111,7 @@ private fun PackCard(
     onClick: () -> Unit,
 ) {
     val accents = LocalLumaAccentColors.current
+    val isLargeFont = LocalDensity.current.fontScale >= 1.5f
     val fraction = if (pack.levelCount > 0) {
         solvedCount.toFloat() / pack.levelCount.toFloat()
     } else {
@@ -130,35 +133,43 @@ private fun PackCard(
                 .fillMaxWidth()
                 .padding(AppSpacing.lg),
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Surface(
-                    shape = MaterialTheme.shapes.medium,
-                    color = MaterialTheme.colorScheme.primaryContainer,
+            if (isLargeFont) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
-                    Text(
-                        text = stringResource(Res.string.pack_size_format, pack.gridSize),
-                        style = MaterialTheme.typography.titleMedium.tabular(),
-                        color = MaterialTheme.colorScheme.onPrimaryContainer,
-                        modifier = Modifier.padding(horizontal = AppSpacing.md, vertical = AppSpacing.sm),
+                    Surface(
+                        shape = MaterialTheme.shapes.medium,
+                        color = MaterialTheme.colorScheme.primaryContainer,
+                    ) {
+                        Text(
+                            text = stringResource(Res.string.pack_size_format, pack.gridSize),
+                            style = MaterialTheme.typography.titleMedium.tabular(),
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                            modifier = Modifier.padding(horizontal = AppSpacing.md, vertical = AppSpacing.sm),
+                        )
+                    }
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                Spacer(modifier = Modifier.width(AppSpacing.md))
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = packDisplayName(pack.id),
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                    Text(
-                        text = stringResource(Res.string.pack_progress_format, solvedCount, pack.levelCount),
-                        style = MaterialTheme.typography.bodyMedium.tabular(),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
+                Spacer(modifier = Modifier.height(AppSpacing.sm))
+                Text(
+                    text = packDisplayName(pack.id),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Spacer(modifier = Modifier.height(2.dp))
+                Text(
+                    text = stringResource(Res.string.pack_progress_format, solvedCount, pack.levelCount),
+                    style = MaterialTheme.typography.bodyMedium.tabular(),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
                 if (perfectCount > 0) {
+                    Spacer(modifier = Modifier.height(AppSpacing.xs))
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
                             imageVector = Icons.Filled.Star,
@@ -173,13 +184,59 @@ private fun PackCard(
                             color = accents.starGold,
                         )
                     }
-                    Spacer(modifier = Modifier.width(AppSpacing.xs))
                 }
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+            } else {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Surface(
+                        shape = MaterialTheme.shapes.medium,
+                        color = MaterialTheme.colorScheme.primaryContainer,
+                    ) {
+                        Text(
+                            text = stringResource(Res.string.pack_size_format, pack.gridSize),
+                            style = MaterialTheme.typography.titleMedium.tabular(),
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                            modifier = Modifier.padding(horizontal = AppSpacing.md, vertical = AppSpacing.sm),
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(AppSpacing.md))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = packDisplayName(pack.id),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        Text(
+                            text = stringResource(Res.string.pack_progress_format, solvedCount, pack.levelCount),
+                            style = MaterialTheme.typography.bodyMedium.tabular(),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    if (perfectCount > 0) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(
+                                imageVector = Icons.Filled.Star,
+                                contentDescription = null,
+                                tint = accents.starGold,
+                                modifier = Modifier.size(18.dp),
+                            )
+                            Spacer(modifier = Modifier.width(AppSpacing.xs))
+                            Text(
+                                text = stringResource(Res.string.pack_stars_format, perfectCount),
+                                style = MaterialTheme.typography.labelMedium.tabular(),
+                                color = accents.starGold,
+                            )
+                        }
+                        Spacer(modifier = Modifier.width(AppSpacing.xs))
+                    }
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
             Spacer(modifier = Modifier.height(AppSpacing.md))
             LinearProgressIndicator(
